@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // CRITICAL: Single Hardcoded Admin Email Check
+    function isAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email != null &&
+        request.auth.token.email.lower() == "gauthamrajykotian17@gmail.com";
+    }
+
+    // Check if the logged-in user is an APPROVED volunteer
+    function isApprovedVolunteer() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/volunteer_applications/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/volunteer_applications/$(request.auth.uid)).data.status == "APPROVED";
+    }
+
+    // 1. Senior Profiles: Seniors can read/write their own profile; Approved Volunteers & Admin can read
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isApprovedVolunteer() || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // 2. Volunteer Applications:
+    // - Volunteer can create their own application (status MUST start as PENDING) and read their own status.
+    // - ONLY the hardcoded Admin email can read all applications or update status to APPROVED / REJECTED.
+    match /volunteer_applications/{volunteerId} {
+      allow read: if isOwner(volunteerId) || isAdmin();
+      allow create: if isOwner(volunteerId) && request.resource.data.status == "PENDING";
+      allow update: if isAdmin() || (
+        isOwner(volunteerId) &&
+        (request.resource.data.status == resource.data.status || request.resource.data.status == "PENDING") // Volunteer can update FCM token or re-submit as PENDING, NEVER self-approve!
+      );
+      allow delete: if isAdmin();
+    }
+
+    // 3. Help Requests:
+    // - Seniors can create/cancel their own requests.
+    // - Approved Volunteers can read and update status (OPEN -> ACCEPTED -> COMPLETED).
+    match /help_requests/{requestId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (
+        resource.data.seniorId == request.auth.uid || isApprovedVolunteer() || isAdmin()
+      );
+      allow delete: if isSignedIn() && (resource.data.seniorId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Activity Audit Logs:
+    // - Any authenticated user can append an audit log when an action happens.
+    // - ONLY the hardcoded Admin email can read or delete the platform-wide audit logs.
+    match /activity_logs/{logId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

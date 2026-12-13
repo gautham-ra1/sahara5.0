@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "320735152025",
+    "project_id": "sahara4all-7a387",
+    "storage_bucket": "sahara4all-7a387.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:320735152025:android:3df62f1b83b8dbe6cef508",
+        "android_client_info": {
+          "package_name": "com.sahara.seniorcare"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "320735152025-31h4oj76dqbp3oq6ifjc72b2lnlo2aac.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sahara.seniorcare",
+            "certificate_hash": "b1f2b1c5926f97672ff05b2f1552ed980c9b8bc9"
+          }
+        },
+        {
+          "client_id": "320735152025-b9l6ok498al4aen3p55ckmphthtbbuqs.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEiOT_UuUuz6X86IuTUOqsCf3tCcT4c5k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "320735152025-b9l6ok498al4aen3p55ckmphthtbbuqs.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

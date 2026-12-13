@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAHARA — Senior Care, Simplified (Live Mobile Prototype Preview)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      font-family: var(--font-main);
+      background: #0B0914;
+      color: #E2E8F0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom Smooth Scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Keyframe Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.15); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.8; }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes waveBar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    @keyframes beaconBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.94); }
+    }
+    .anim-pulse-ring { animation: pulseRing 2.4s ease-in-out infinite; }
+    .anim-float { animation: gentleFloat 3.2s ease-in-out infinite; }
+    .anim-beacon { animation: beaconBlink 1.4s ease-in-out infinite; }
+    .wave-bar-1 { animation: waveBar 0.9s ease-in-out infinite 0.1s; }
+    .wave-bar-2 { animation: waveBar 0.9s ease-in-out infinite 0.3s; }
+    .wave-bar-3 { animation: waveBar 0.9s ease-in-out infinite 0.5s; }
+    .wave-bar-4 { animation: waveBar 0.9s ease-in-out infinite 0.2s; }
+    .wave-bar-5 { animation: waveBar 0.9s ease-in-out infinite 0.4s; }
+
+    /* Button and Interactive Micro-interactions */
+    button, [role="button"], .interactive-card {
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    button:active, [role="button"]:active, .interactive-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Glassmorphism Classes */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .glass-card-selected {
+      background: rgba(168, 85, 247, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(192, 132, 252, 0.85);
+      box-shadow: 0 8px 24px -4px rgba(168, 85, 247, 0.35);
+    }
+    .glass-input {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+    .glass-input:focus-within {
+      border-color: rgba(192, 132, 252, 0.8);
+      background: rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body class="select-none flex flex-col min-h-screen">
+
+  <!-- TOP STUDIO APP BAR -->
+  <header class="w-full bg-[#130E24]/90 backdrop-blur-md border-b border-white/10 px-4 md:px-7 py-3 sticky top-0 z-50 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-purple-600 p-0.5 shadow-md flex items-center justify-center">
+        <div class="w-full h-full bg-[#1A1230] rounded-[10px] flex items-center justify-center text-lg">
+          ☀️
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm font-extrabold tracking-tight text-white">SAHARA</h1>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">Senior Care Studio</span>
+        </div>
+        <p class="text-[11px] text-slate-400 hidden sm:block">Clean, Accessible Senior &amp; Volunteer Experience</p>
+      </div>
+    </div>
+
+    <!-- Middle Role Switcher Quick Pill -->
+    <div class="hidden lg:flex items-center bg-white/5 border border-white/10 rounded-full p-1 gap-1 text-xs">
+      <button onclick="setPreviewRole('SENIOR')" id="roleBtnSenior" class="px-3.5 py-1.5 rounded-full font-bold transition-all bg-purple-600 text-white shadow-sm">
+        🧓 Senior Portal
+      </button>
+      <button onclick="setPreviewRole('VOLUNTEER')" id="roleBtnVolunteer" class="px-3.5 py-1.5 rounded-full font-semibold transition-all text-slate-300 hover:text-white">
+        🤝 Volunteer Portal
+      </button>
+      <button onclick="setPreviewRole('ADMIN')" id="roleBtnAdmin" class="px-3.5 py-1.5 rounded-full font-semibold transition-all text-slate-300 hover:text-white">
+        🛡️ Admin &amp; Governance
+      </button>
+    </div>
+
+    <!-- Right Controls: Theme + Text Size + Toggle Sidebar -->
+    <div class="flex items-center gap-2.5">
+      <!-- Theme Switcher Pills -->
+      <div class="flex items-center bg-black/40 border border-white/10 rounded-full p-1 gap-1" title="Select Theme">
+        <button onclick="setTheme('royal_twilight')" id="themeBtn_royal_twilight" class="w-6 h-6 rounded-full border-2 border-white shadow transition-transform" style="background: linear-gradient(135deg, #14052B, #7C3AED);" title="Royal Twilight"></button>
+        <button onclick="setTheme('sahara_gold')" id="themeBtn_sahara_gold" class="w-6 h-6 rounded-full border border-white/40 opacity-75 hover:opacity-100 transition-transform" style="background: linear-gradient(135deg, #1F170B, #D97706);" title="Sahara Heritage Gold"></button>
+        <button onclick="setTheme('calm_daylight')" id="themeBtn_calm_daylight" class="w-6 h-6 rounded-full border border-white/40 opacity-75 hover:opacity-100 transition-transform" style="background: linear-gradient(135deg, #FFFFFF, #E2E8F0);" title="Calm Daylight"></button>
+        <button onclick="setTheme('midnight_contrast')" id="themeBtn_midnight_contrast" class="w-6 h-6 rounded-full border border-white/40 opacity-75 hover:opacity-100 transition-transform" style="background: linear-gradient(135deg, #000000, #FBBF24);" title="Midnight Contrast"></button>
+      </div>
+
+      <!-- Senior Font Scale Control -->
+      <div class="hidden sm:flex items-center bg-black/40 border border-white/10 rounded-full px-2.5 py-1 gap-1.5 text-xs">
+        <span class="text-slate-400 font-medium">Size:</span>
+        <button onclick="setTextScale(1.0)" id="scaleBtn_100" class="px-2 py-0.5 rounded-full font-bold bg-white/20 text-white">100%</button>
+        <button onclick="setTextScale(1.12)" id="scaleBtn_112" class="px-2 py-0.5 rounded-full font-medium text-slate-300 hover:text-white">112%</button>
+        <button onclick="setTextScale(1.22)" id="scaleBtn_122" class="px-2 py-0.5 rounded-full font-medium text-slate-300 hover:text-white">125%</button>
+      </div>
+
+      <!-- Toggle Screen Directory -->
+      <button onclick="toggleSidebar()" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+        <span id="sidebarToggleIcon">☰</span>
+        <span class="hidden md:inline">Screens</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col lg:flex-row gap-6 items-start justify-center">
+
+    <!-- LEFT SIDEBAR: Clean, Organized Screen Navigator -->
+    <aside id="studioSidebar" class="w-full lg:w-72 bg-[#120D22]/80 backdrop-blur-md border border-white/10 rounded-3xl p-4 shadow-xl flex flex-col gap-4 shrink-0 transition-all duration-300">
+      
+      <!-- Current Status Card -->
+      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div>
+            <p class="text-xs font-bold text-white" id="sessionRoleText">Senior Portal Active</p>
+            <p class="text-[10px] text-slate-400" id="sessionSubText">John Sharma • Verified</p>
+          </div>
+        </div>
+        <button onclick="openLogoutModal()" class="text-[11px] font-bold text-purple-300 hover:text-purple-200 px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10">
+          Switch
+        </button>
+      </div>
+
+      <!-- Screen Groups -->
+      <div class="space-y-3.5 overflow-y-auto max-h-[calc(100vh-230px)] pr-1 no-scrollbar">
+
+        <!-- Group 1: Onboarding & Auth -->
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5 px-2">Onboarding &amp; Roles</p>
+          <div class="space-y-1">
+            <button onclick="navigate('splash')" id="nav_splash" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">✨</span> Animated Splash
+            </button>
+            <button onclick="navigate('login')" id="nav_login" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🔐</span> Phone Login
+            </button>
+            <button onclick="navigate('auth_success')" id="nav_auth_success" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🎯</span> Role Selection Gate
+            </button>
+            <button onclick="navigate('senior_setup')" id="nav_senior_setup" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">📝</span> Senior Details Setup
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 2: Senior Citizen Pages -->
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-purple-300 mb-1.5 px-2">Senior Experience</p>
+          <div class="space-y-1">
+            <button onclick="navigate('home')" id="nav_home" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🏠</span> Senior Home Portal
+            </button>
+            <button onclick="navigate('category', 'medical')" id="nav_cat_medical" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">⚕️</span> Medical Care Request
+            </button>
+            <button onclick="navigate('category', 'essential')" id="nav_cat_essential" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">💡</span> Daily Essentials Request
+            </button>
+            <button onclick="navigate('category', 'travel')" id="nav_cat_travel" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🚗</span> Travel &amp; Rides Request
+            </button>
+            <button onclick="navigate('category', 'grocery')" id="nav_cat_grocery" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🛒</span> Grocery &amp; Food Request
+            </button>
+            <button onclick="navigate('category', 'other')" id="nav_cat_other" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">💬</span> Other Assistance
+            </button>
+            <button onclick="navigate('emergency')" id="nav_emergency" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-rose-300">
+              <span class="text-sm">🚨</span> 1-Tap Emergency SOS
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 3: Volunteer & Admin Pages -->
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300 mb-1.5 px-2">Community &amp; Admin</p>
+          <div class="space-y-1">
+            <button onclick="navigate('volunteer')" id="nav_volunteer" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🤝</span> Volunteer Task Dashboard
+            </button>
+            <button onclick="navigate('volunteer_register')" id="nav_volunteer_register" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">📋</span> Volunteer KYC Registration
+            </button>
+            <button onclick="navigate('admin')" id="nav_admin" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-amber-200">
+              <span class="text-sm">🛡️</span> Admin Verification &amp; Audit
+            </button>
+          </div>
+        </div>
+
+        <!-- Group 4: Profile & Health Vitals -->
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 mb-1.5 px-2">Profile &amp; Health</p>
+          <div class="space-y-1">
+            <button onclick="navigate('profile')" id="nav_profile" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">👤</span> Senior Care Profile
+            </button>
+            <button onclick="navigate('body_measurements')" id="nav_body_measurements" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">❤️</span> Health Vitals &amp; BMI
+            </button>
+            <button onclick="navigate('language')" id="nav_language" class="w-full px-3 py-2 rounded-xl text-xs font-semibold text-left flex items-center gap-2.5 hover:bg-white/10 text-slate-300">
+              <span class="text-sm">🌐</span> Language Localization
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </aside>
+
+    <!-- CENTER STAGE: Sleek Realistic Mobile Phone Frame -->
+    <div class="relative mx-auto flex flex-col items-center">
+      
+      <!-- Phone Mockup Container (Dimensions tailored for modern premium device) -->
+      <div class="relative w-[392px] h-[812px] bg-[#0A0713] rounded-[52px] p-3 shadow-2xl border-[5px] border-[#2A233D] flex flex-col ring-1 ring-white/10 overflow-hidden">
+        
+        <!-- Top Dynamic Island / Speaker Pill -->
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 w-32 h-6 bg-black rounded-full z-40 flex items-center justify-between px-3 border border-white/5">
+          <div class="w-2 h-2 rounded-full bg-slate-800"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-neutral-900 border border-neutral-700"></div>
+        </div>
+
+        <!-- Inner Mobile Viewport Screen -->
+        <div id="phoneViewport" class="relative w-full h-full rounded-[42px] overflow-hidden flex flex-col transition-colors duration-300 select-none">
+          
+          <!-- Modern Status Bar -->
+          <div id="statusBar" class="w-full pt-3 pb-1 px-6 flex items-center justify-between text-xs font-bold z-30 transition-colors duration-300">
+            <span class="tracking-tight">9:41</span>
+            <div class="flex items-center gap-1.5 text-[11px]">
+              <span>5G</span>
+              <span>100%</span>
+              <span class="text-sm leading-none">􀛨</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Screen Viewport Container -->
+          <div id="screenContainer" class="relative flex-1 w-full overflow-y-auto no-scrollbar flex flex-col">
+            <!-- Screen content renders here -->
+          </div>
+
+          <!-- Bottom Home Indicator Pill -->
+          <div class="w-full py-2.5 flex justify-center items-center z-30 bg-gradient-to-t from-black/20 to-transparent">
+            <div onclick="handleHomePillTap()" title="Tap for Home Screen" class="w-32 h-1.5 rounded-full bg-white/40 hover:bg-white/80 cursor-pointer transition-colors"></div>
+          </div>
+
+          <!-- Modals & Overlays -->
+          <div id="photoPickerModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-5"></div>
+          <div id="alarmPickerModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-5"></div>
+          <div id="logoutModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-5"></div>
+
+        </div>
+
+      </div>
+
+      <!-- Quick Screen Helper Indicator Below Phone -->
+      <div class="mt-3 flex items-center gap-3 text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span>Current Screen:</span>
+          <strong class="text-white font-bold" id="bottomCurrentBadge">Home</strong>
+        </span>
+        <span>•</span>
+        <button onclick="resetDemoData()" class="hover:text-amber-300 underline font-medium">Reset Demo Data</button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Hidden file upload inputs for profile pic & attachments -->
+  <input type="file" id="profileFileInput" accept="image/*" class="hidden" onchange="handleProfileFilePicked(event)" />
+  <input type="file" id="attachmentFileInput" accept="image/*" class="hidden" onchange="handleAttachmentFilePicked(event)" />
+
+  <script>
+    // Embedded Sahara Emblem
+    const SAHARA_EMBLEM_B64 = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBARXhpZgAATU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAAqACAAQAAAABAAAAyKADAAQAAAABAAAAyAAAAAD/7QA4UGhvdG9zaG9wIDMuMAA4QklNBAQAAAAAAAA4QklNBCUAAAAAABDUHYzZjwCyBOmACZjs+EJ+/+IB7ElDQ19QUk9GSUxFAAEBAAAB3GFwcGwEMAAAbW50clJHQiBYWVogB+oACgASABUABAAlYWNzcEFQUEwAAAAAQVBQTAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y1hcHBsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJZGVzYwAAAPAAAAAkY3BydAAAARQAAABQd3RwdAAAAWQAAAAUclhZWgAAAXgAAAAUZ1hZWgAAAYwAAAAUYlhZWgAAAaAAAAAUclRSQwAAAbQAAAAoYlRSQwAAAbQAAAAoZ1RSQwAAAbQAAAAobWx1YwAAAAAAAAABAAAADGVuVVMAAAAIAAAAHABzAFIARwBCbWx1YwAAAAAAAAABAAAADGVuVVMAAAA0AAAAHABDAG8AcAB5AHIAaQBnAGgAdAAgAEEAcABwAGwAZQAgAEkAbgBjAC4ALAAgADIAMAAyADZYWVogAAAAAAAA9tYAAQAAAADTLVhZWiAAAAAAAABvogAAOPUAAAOQWFlaIAAAAAAAAGKZAAC3hQAAGNpYWVogAAAAAAAAJKAAAA+EAAC2z3BhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAAD/wAARCADIAMgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9sAQwABAQEBAQECAQECAwICAgMEAwMDAwQGBAQEBAQGBwYGBgYGBgcHBwcHBwcHCAgICAgICQkJCQkLCwsLCwsLCwsL/9sAQwECAgIDAwMFAwMFCwgGCAsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsL/90ABAAN/9oADAMBAAIRAxEAPwD+8DJxilK55NHTml5PXrXz56AoOTgCg8g4pM96XigBvXvQQMgU9gMZ6VESc4FA7EnDDFMLDkNzUYJI44pRgdetA+UepwCVpPcmmlhnmlJFAJaC5HbFAOeRUZfA54A7muO1X4heCNEJXVdWtYmXqvmBm/75XJqJ1IwV5tL1Lp05S0irvyO24705XxmvGZvjv8M4ThL15vTy4nI/UCnRfHDwPMcRG556Ex4/rXN/aGFvb2q+86f7PxFv4b+5nspIIzQF3V5rbfFPwhcf8tpEz/fjP9K6rT/FXh/UQBaXkbn0ztP5HFawxVGfwzT+ZhPDVYayg18jf6nFOII701WDDK96QnHBrcwFHApQM8Um4d+9M5zg0DSHj7vPWm7dvFGeeaUEjkUCGnnrS4x06UdTinA4oAZjGSKblvSpNoHIpKAP/9D+8I8nilxg0vAOTTDxXgM9AXnOaCfl4NAfFMJ61NwBydvtTME803vzRvI70uYuwbscelBJNRvIkUbSyMFVASSTgADuTXxD8X/2srbT3l8OfC7bcXC5WS/Ybo1PfylPDH/aPy+gNcmLxtHDQ9pWl8urOzCYKtiZ8lFXf4L1PrHxh4/8IeA7H7f4qvY7VSMohO6R/wDdQfMf5V8f+Mf2vtQnka08AWCwR9BcXfzOfcRg4H4k18WahrGreIdQfV9buZLu6lOXllYsxP1Pb26Vs6D4b17xPfDTvDdpLe3L9I4l3Ee57Ae5wK+OxfEWJry5MOuVPtq3/XkfX4Xh7D0I8+IfM/PRL+vM7fW/iL448YOzeIdUnnRv+We7bH/3wuF/SqFlb9HPSvXLD9n+80aKO7+Jet6d4ejI3GOWUPLj/dBA/ImtxdD+BtjAZbbXL3VmHCi2iEaEj/adcY+ma4ZYHEv367t/ikr/AHN3OuONw0fcw6v/AIYu33pW/E83sYSGBYda7iwj2YU8mse0gi81miBCE/KCckDt6V1FnGBytY01qa1ZaG9aZOM84rqrMhenJrkY5o4zwa2bS5Xgg59q7qehwVEen6Rr2pacR9lmZVHbOV/I8V6jpXjaKfCakoQ9N69PxFeB2tyWHFbkNwelerhsbVpfC9Ox5WIwVOd7rU+mY3iuIxNCwZW5BHNSkdwK8M0fxHdaXJmI7kP3lPQ//Xr2DTdUttTthdWzZB4I7g+hr6PCY2FdW2fY8LE4SdLfbuaRI6UvAGD0pvBGRQRla7DkY8AAYpcAe9IDjmnYzzQSNBwOKTdJ6/5/KnYx1owv+f8A9VNMD//R/vDO7rTWOPu8U7OBgU3HNfPnoCUgx0oPX0o9u1A0yNsdap3t7aadZyX+oSLDBCpeSRztVFUZJJ7ACrRx/DX5d/tY/H8+JdWl+GPhOf8A4llm+28lQ8TzKfuZ7oh/NvYCvPzDHQwdJ1Z79F3f9bno5dgJ4usqUNur7L+tij8e/wBpHUfiJdSeFvBztbaEjbXcZV7rHdu4T0Xv1PoPmeBv4iPrXNW85DZzmvpX9n74Qy/FnxMVvNyaPYbXu5BxvJ6RqfVu/oPwr85lUxGPxKW8pfh/kkfosaeHy/DO2kVv3f8Am2bPws+EA8UabP448ZT/ANkeGrIFprpuGl29RHn8i2DzwATTfF/7R8tlZt4P+BNoPDukocG4C/6VcdtzMclc/i3uOlfevxI+DFl8R7fSvDlzevp+gaaCXsrVQpmYACMbuiqgzxgnJp2j/s6/BnRLVba20C3l2/xT7pWP1LE19SskxFOPssM1HvLq/S2y+5ny0s6w9WXtcSnLtH7K9e7Px/kOoaxctdahLJPcSn5pJWLsT7knNfQmjm3+yxJb4MaqBx7Cv0Nk+BPwhkbd/wAI9aKf9lSv8iKu2Xwa+F2nsJLbQ7XI/vKX/Ria5VwxiL3dRfj/AJHTPiWg1ZQf4f5nxdoOk6lq9wLbSoJJ5P7qKTx/T8a+i/DPwW1KaNJ/EUwtgf8AllHhn/E9B+Ga+iLKxstNgFrp8KW8a8BI1Cj8hVzd3xivZwnD9GnrVfM/uR4+KzyrU0prlX3s8/svhf4KsQALMTMOrSsXP88fpW6nhLwui7Rp9uPpGP8ACujoFexHD0oq0YL7jypYirJ3cn97OUn8D+GJ+lqIz6oSv/1q5fUPhwwUtpNxk/3JP8R/hXqg9RSAVnVwVCorOH3aF08XWhtI+ZdRgv8ASJ/s+oRNE3bI4P0PQ1p6D4hn0e6Fyhyh4df7w/x9K98vbCz1KA219GJYz1UivE/Fngm40RDf6VumtR94dWT6+o968bEZfUoP2tF3S+9HqUMbTrL2dVWb+5nuFldQXtsl3btujkAZSPQ1e5rxX4Y+IfMlk0KduMGSLPt1H9a9oBFe3ha6rUlUX9M8jE0XRqODHY9KcBg0gJyaeAPqa6DlExxlabk0ZxRuX/I/+tQB/9L+8PtxTMHsPzp7H+Kmk8YPSvnz0BmMjB4pr5pw96aRnpyScUFpWPlz9q34yf8ACqPh41tpEuzWNZ3W1rjrGuP3kv8AwEHAP94j0r8ZIp9/XqOua9x/au+I7/EP4x6jJbybrHSWOn2wByMQk72H+8+fwxXzvFK2MHqK/M8+xzxGJkk/djov1Z+m5DgFh8Mm170tX+i+SO001Z72aLT7SMyTTOscaLyzOxwAPqa/c/4O/Dq0+F/gGy8KxYNwq+bdSD+Od/vn6DoPYCvy6/Y08Ex+Mfi9Bq12haDQ4jeMD08z7sf/AI8d3/Aa/ZMtxx+te7wrg4xhLEyWr0Xp1/H8jweKsY5VI4aL0Wr9en4fmLjvRgZoByOhpOR1/Cvrz5ERmVFLOQAOSTwAK8O8ZfGqw0d2sfDkQvZhwZW4iB9sct+g96m+IWvXWqF9BsGK268SMv8AGfT6D9a8SuNCwMKua+Jz3iCvGToYPS28v8v8z6bKcqpSSq4n5L/P/I5vXvih8SNUZi2pSQIf4bcCMD8hn8zXJR+M/iHC/mRazeA9cmVj/M120mgFifl4qmdAGSNtfA1auNnLmlVk3/if+Z9lSjhIx5Y0o29EbPhv46/EHR5Vj1YpqcPcSjZJj2dR/MGvqzwX8RPD/ja3zp7mG5UZe3k4ce47MPcV8b/2GBwq4Na2mWFzp1zHeWbmOWMhldeCDXu5TxDjsLNRrSc4dnv8nv8AeeTmWUYOvFypRUJeW3zW33f8A+7gT0FAOK4zwX4oPiPT/wDSQFuogBIB0PowHv8AzrtDj6V+o4fEQr041abumfA1aUqc3Ca1QoJ7UnT5eoNQR3MEkzwRyKZIsb1BBZdwyMjPGR0zU/0Ga2Mzx/WvCUuheIbXxHoERaLzl82JRyu44JA/ukH8K9kTjIBpuAeaRRisaVCNNycdnrY1qVpTS5t0Sg9x1FOBx1pppQSK2OdocSOnpSYH+T/9ag8cGkwPX/P5UCP/0/7wjwcdabTwVzkimnk4r589FDDxzXF/EDxGvg/wLrPilj/yDrKecf7yISP1xXaEV88ftU3Elv8As/eJmjOGe2SP8HkQH9DWGKqclGc+yb+5HVhqaqVoQfVpfez8HjcSSStJOSzOSzEnqTyT+dW7VGJ3EGltbM5y/Oa6Sw0/ewGOD1r8fbbep+wJWP01/YE8PC18F674pZfmvbxLdW77YEyf1evpr46fHb4c/s8/D24+I/xKu/s9lEwjijjG6a4mbO2OJONzHHqAACSQBX48/Hz9prxB+yX+y98OvE3gX5ru68ZST3EOcLPb2iM0sRx2cMq/rXl/7euj/G79uD9rTwn8GvgdYz3Wh2fh2x1SS6clbK0GrZl86d+ikxCMBRl2xhQea/Sstl7PA0401eVl+Op+UZzW58bVb7/lofqv+xP+0h4y/antvFfxM1S0TS9AtryLT9Jsl+dh5aF5ZJJMfM7b0BAwq4wB1J+1tTleOzdo+HIwv496+dvhb8P/AAZ+xv8As52XhKxZrm10GAtPOVCyXd1Kcu5HYu54GflXA7V8mT/tGfFXxl4lmvhONO08SEQ28bADb2yepOOpNehKcoUuWXxWObD0HN36H3c+g7hgjk96z5fDmRnFeTeD/jXKlzYaR4lO9r+Tyo3OOCMZyenf8a+h7u6O0xwrg+pr5yrgaKur6nrKrWja+z2Pkz9ov45/BX9lb4eT/E/446zFoulxEpHuBea5lxkRwxL80jkDoBwOSQOa/Eaf/g4O/ZkufFCaZpPgjxBPpjvt+2SS28cmP73k7j+Revxb/CC9n7UHi/4r/t3+IPh7d3r/wBjeAhHo9jaAkRo+xZJ5Mf35JGwT/dVR0FfjboPiGQSeYTyO59aunk9Fw5pI6oYqadmz/So/Zs/ac+Av7WHh59c+DespdzwKGubCceTe2+f78RJyP8AaUsvvX1BH4ebj5a/gb/4Jd+OfitL+2T4E034RtLJrD6hG0kcROGs1P8ApCyf7DR5U54yR3xX+iSdNhDkR4IB/SuF5RDmduhriMe4Ws9zi/DtrJpOoxXaDAPysB3U17PjByTXmGsa14a8PsE1i8igY9FY5b8hzXT+H/GfhfxAoh0e+iuHUfdU/Nx7Hmvo8ppOjGVN7bo8HG1PaSUz8Cv+Ci37Ufxb/Yb/AG99G+L3g1jeaT4i8N2cV/pUzEW19HazzKwP92RNwKSDld3OVJB/bn4AfHLwP+0f8ItF+M3w6lZ9M1qHeEk/1kEqnbJDIBwHjcFW7cZHBFfHf/BTL9iF/wBsT4RW1z4S8tPF/hdpbjSxIQiXMcoHm2zMeBv2qUJ4DqM4BJr4z/4Ir+LfEvwy+DXxc8G/FmG40S28B6st1dW97GY5LUtbM0+UbkZESt6E8jOa7oynGq0/hep5q0kfvLc6vplnfWul3s6R3F8XW3jY4aQxrvbaO+1Rk+1aGc9jX89X7Of7YXiT9oj9v7w94o1qdoLK5e8sdOsFOUt7Z4JCox/fbAaRu59gAP6FON2arDYhVk5R2TsaEmTjpinDB6ikzzRgde9dAmtB5HODS+Wnr/n86Q5x06U3PtQQf//U/vAAyaQ+9BBH4U3jdntXzzPSSEYk8eleHftI6bLq/wADfEtnAMsLXzMe0Tq5/QV7gzYGDWZrGl2+t6Rd6NeAGK7hkhf/AHZFKn+dZV6ftKU4d00b4er7OpGp2af3M/nphsQkhGMV1WmacSwjxya6nV/C11oeuXeg6iuJrKZ4JP8AeQ4rX03TNoDHjHSvyBxabUt0fr3tE4pxejPM/wBsr4F658a/2CdTm8AQi4134f6q+trEfvSWkkO24C/7SrmQDvsx1rG8QftxT/sp/Czw38DPhYkN/wDEHVLGyudXvJE80W3mQRxWkKp/HKLZYRg5VcjglsD7v+GPnz6L4j8DxFVfxNpF3p8Ik+59okidY93sSxB+tfn34K+Dv7Mn7DHjG0/ag/bS1eXVvibrzHUdP8NQqs39mKeI8oDh5IlATzXZY1YYQEjdX3mWYiMsDGSkk1o32tt96Z+Z5vgqjzGSpRb5tV89z9SPiZ4P+IujfsYrZ+Lb+bVPEtpDDqmqzTHc0kxbzJ144CxhiAAAAEGBX5JSfGq10azN3LJmWMcLnueBz25rxX9t3/grb8R/jj4cXwH8CrO48JaWJXN3c/as3d3GV2iMlFAROTuXJ3dzgV+ZHgT41eILS8Fl8RIpb2ykOGmx80YPfK/KR9cH3rTFZrTs1STdlp/TPVwGR1bR9s1HXb/hj9zvC3xd+IHjG1tn8i1iuLVjNEru6fMOAT8p6DkjPNfsF8Qvjz4F+C/wHufjp8YbpdJ0zTLFLq6I+dmdwNqRrwWeRiAi9cntya/JL9jX4S+M/iLqWg+Ide0i7i0CdEuI76SP9xcwAZUhm+8JAMfjX50/8HGP7XXhvVNK8Mfsu/DvXbeZdJnGoaraWTbwJVDxxJIy/KPKGcJ1y+TjaM+blzrVnOdTrb8DrzqGHhKnQovRXejXXp+B/PF/Ub/AGkPAX7Uv7TvjT9oTw3oEvhseIbpJo7dpvNY+VGkW6QABQ0mzc204BOOetfM3wN8Hat8T/iZovgjQbKbUWvrqITxRcbbcMDKxI+6AmeT/OsSx8W32ieK9P8AFOlRpJdWFxHOiyIsiMyMDgqwKsp6EEEEcGv6kPgH4i/Yp+E+kt4m8PX2jafcXqq08dhCPNJPO3bGm44PQdK9bGYidCmoU6bk321scGCw9CtUcqtWMIxtvZXXzP07/wCCdf7MPw3+D/xaHjX4ceH7W2vNVmhkmMcaoI4Y4woVMgFFAG9h/E+ScnFfuX8RdcvPC/gvVfEdlKIZreAuGPY8DOO+Oo96/LT9i/8Aan/Yv0qz+x6D4wuE1e9URKmu232IoueiuN0ZB4wS4OByK+8Pjn4hkv8A4R6rJpCpqMV1AMNEysgjJBMgIJBAx2NeZRhVwtJuvfm319NDXF4ihj8XFYa3Jou17vXTpufGOu+Nby4lklvpWeZyTuY8sT71xFr8XD4W1eG8s5zvRwxwcHIP6Ed6+TPFnxKvdDuw+rzhoHcwiNjjPdcd+Bn8vevE9U8Yy63rsWl6VcfvbhsgnkAe/wDL3r28Hio4iHPA4sdg54efs5/1rY/Vr9ob9tL4k/CbV/A/xo8KTLqHh/Wra4sNU0q4/wBS89k6tvjYDMcjJL1GQcDIOK4j9rj47eDvit+yh4z+O/wePkW3jHw7LoeswkBbqG901luYllC9T9mN0ob+JNmOOB5X4t8BXnxy/ZTX4IaDb+b4t0S4l1fRiWw93NsPm257ZljyE6fOqg+tfkv+zV468YXGo+O/gVdRus3iPSJitjdAp5V9p5yCytyrCFp4mB5w2DVuc41HFv3ZfmfP4mPK2reh9t/8ESfgd4u+IPxrn/aE1G1dfDXhWOeG2uZMhZ9RuEMYRM/e8qNmZyOhKjqa/p21v4i+CPD/AIn0zwXq+pQxaxrDlLOyDbp5NqlmbYMkIqqSXICj61+Tf7ZP7V3g/wD4J1/B/wANfsxfAO2trPXF09UiKqCljarlWuGXo888gYjdnJ3O2eAflH/gk3qHiD42ftQat8U/EV5PqsuiaZNNPd3TmWU3F4wiTLNk5KeZgdgOOK0p1FSlGhBXb3IjorH9Iu7A4qXOOtQ5NSjpx0r0LlkijC8c0c/3aBx247mlyvpVGZ//1f7vjxxTSOcCnE0AfjXzzPSQ0jOD6UwgHg09iOAKZmlEo+EP2oPhgbbWo/Hulx4gvNqXeB92ZeFY/wC8OPqPevma2sPu5HyjpX666zpGm6/pc+jatEJ7a4Qo6N3B/qOx7V+ffj74Yal4B1b7OymWwlJ8ifHUf3W9GHcd+or4fP8AK3Co8TSXuvfyf+T/ADPtMizRSprDVH7y281/mvyOP0KJ4HWZCVZGDIR2I6EV4p+1V+zVpHxN1q5/aj8KWP8AaXiBbKOy1+wZfO8y3hBUXEKNn+D5ZUXggA4yCa+i9MtOOa9G8P3t5ot5HqGnyGOWLkEfyPqD6V5mFqcsZU5/DLfy7NeaPRrtxqRrU/ijt590/J/g9T+W79qX4Labo3h3S/Hfwv0p/sNrG0GpJbKXEYGDHKwGTjBKlvYZNfCS+LYbNEYEDJ4xX9lHjr9mXwv47v7nxb8K5ovDPiC6kaa4s5Sf7Pu5H5Yp1MLMeSACuT93kmvyg/aE/Ya+Ga6/FqHxf8Iz6DqQnWV5bJjBbXeDyC0eYnDdyu1/et5UpUl73vQ/mX69n6nZRxlPEO0Pdn/K9/l3Xofmx4X/AOChH7R3wv8Ag/qPwm8LeI5bXRr6FoYIyoaW0VzlzBIfmi3cjg45JGDzX4fftB3914iuB4gunaSZH8tnPOQckEn6/wA6/Qz9rP4c6z8LfG97Fp0Ltoc0hazmHzKqtyI2POGXpz1Az64+JI7RNRgmh1CMFZieGGcivtcBSovDxVJ3T6/127H5dmmJxMcwnOvDlcXay2t+t+/U+e/hh8PJvEmpRa7qeY7WF9yr3kKn+Wfzr718PiKwIMShf8a828OaNpvhywFhp6bUUkgE5xnnjNdjb3nl/M1d8YKKsePisQ60+Z7dD3bSvHE+kDzI5NrA/wA+K/ZH/gn3+2ovg/VF+GfxCvM+ENazbzea24Wkko2iVc5wpzhx0xz1FfzweINZa2tjIpPbP512Hgvx9cWNwkUrlex7VFahGrBwmtGGGxFShUVSm9Ufv9+2V4p+BXgeWCHwR4rj8a3kpmja0sYv3VuExhnnVmQknjAyeMgYr8v/AA78aPiBoviuPXRbwXFvHlDb/dfaehD8nIIyOMV0aeBPiMnw4sPirLo039jalMYAVUs4P8MhQDIR+QG6Ej3GeWkjsJJY7aTYzDkxycMPoeorwMLh6VByVN3769j9roQhjcLTqVVe6vqrPX+tD9nf+Cdn7U/gqT42w6r8X4rnT0ihIsZi6tFFNIQm6ZRztw3BB4PJHFfpn+3b+yv8NbnTJv2xvh7pcMHjTQ4Xe8ubXAXUtOuozbz+YB8rSRxyeakn3js2kkEY/l68L+JrfwwhbTwYpJGUbs56e+egr9vv2fv2u0139mb4jfCLxLefabqHw5f3WlrIfmdliYtApP8AePKjsc16FKtrySWjPn8+4fpwoPEYf7K1W+ndenU/KH9tTSPjP+2D/wAFI/H/AIG+DGlXXiHV49XfTUgiB2Q29jttw0jn5YogVLMzEAZ9TX9Sn/BP/wDY00n9jL4HxeC7iZL/AMTau63mt3sWdklwBhYo8gHyohlVzyxLNgbsD50+PX7QHwp/4JZfACPWpNLtdU+I3jeaa+nhTbHLqWqTnzbm5uZQNwghd9q+g2ouOSPyD/Z5/aL/AGuv+Cl37TWi/Cvxr4pvo/DkkpvtXtNIdrG0t9OgOXBERBO/iJTIzMWccmtPcp1Nryf6nwkdLX3P67BipM5FUNP02w0ewg0vS4Vt7W1jSGGJBhUjQbVUD0AGK0lIIruSN2KpzgVJj/PFRbgOlO3tVEH/1v7wOlMKgHipNvHPFNJHrXzjPSiQnOeaTpTz1214r8fviNqHwt+Gl34o0cI175kUEAkG5Q8jdSO+FBNROrGnCU5bLU2pU5VJqEd3oez8g5qjqemafrFjJpupxLPDKMMjjIP/ANcetct8OPGVv8QPAumeMLcBft0CvIg/gkHDr+DAiu3IIppxnBNap/kS1KEmno0fNPiH4NXGlyG68Ok3EGc+Uf8AWL9P736GuIjsZIZPKmQq69VIwR9RX2bWXqGi6Vqq4v4EkPZiMMPx614eJyOlJ81F28un/APXoZzUS5auvn1/4J8x29vkcjtXQpq17HZNpl0Eu7Rhh7e5QSxMPQq2RXp1z8PbFyfsUzRezDcP6GueuPAGr/8ALCSOQexIP5GuJZfiaTvBfcdn13D1VaX4n56/H/8AYL/Yy/aQt1g+IXhK40uZCWE+g3slkAx/iMPzQk+5TNfm541/4ILfstX07XfgP4leI9EP8MWo2MF+g/GIwN/Ov6CL7wH4jAJS23/Rgc/rXEah4E8VkHdYSt6YGf5VCxONoO8aev8Ah/ysOpQwmJjyVKmn+L/O5/Nrq3/BBq7hJHh74yaNKOcfbNLubc/jteQVyY/4IPfGSRt9j8TPB9wvQASTxsfweNf51/RtqHgPxcSS2mXOO/7smuH1Dwnr9vn7TZToo/vRMB/KpnxDjIfHR/Br87mceGMBLWNR/emfz5T/APBAX9o6/wBxm8SadPb/AN+yga5A/wC+ZM/pWxaf8EdtQ8I+OrfV/G+tQzokm+S3nsZoQx9Rl+TnnB4Pev3t0u9vNHuQLaV4HB/hJUj8sGve/DvjzxELUWuqSrqFuRzFdqJR+Z5pRzx11yzbi/k/yszohk0MKnyQjJXTs77rbfmR+ZfhX4S+JtJsYNMstZtoo7dQihoHCgDoBtJwPwrL8Y/s0TePQ0viPSPD/iBgpVWkYQT/AIPKsTD8Hr9V774e/C7xwjCwiOgX8nRouYWPup459tteEeM/hz4m8AXK2+rR+ZbscR3EfMT/AOB9j+tc7wCpx9pB3j3Tf49vmj1aec1JT5JPll2aX4W3+TPx5139l/L/AMBrCW48a/D27063YkfabnzpYcHvHOHaPHoVavhzStfsfh38bLeDSSmoadDLBP5ZJCvEH3+WcMTghcZzyDzX9Kmja3qWjO32G4eESja6qfkYHsy9GHsQRXz78W/2Kv2cPj/5moS6cngzxLJ8yazo8QSF37fabQYjcerR7H+vSurBVYKo+ao9f5tV9/wDwEd39pPl5a0Lrq129P8m35Hxj+1T+xh+1B/VI/a31P4meBmtdG+GGnxwaVpWt6hKfKmjt1Bna2gTMkv+kNKC3yIzD73Fft3+xH+wp8Iv2Gvh1J4T8Ab9S1jUSj6trNyoFxeSIOAAMiOJMnZGCQMkksxJr1f9lvwV4m+G37PvhX4eeLp7a7vtCs/sJuLRt8MscLssbqcA/NHtJBAIOQea9+zjivqoU4p863Z+Z1KUY1JJO+rJR8y0q5HHWogSOlPXcRWpLHgUtAoqyD//1v7vySBgU3nGTTzhhTcZGK+daPSTI3618a/tuTmP4W2Cdn1KPp7RyV9msMc+tfI/7ZmmyXvwfW8Qf8el/BI3srBk/mwrgzJN4Wql2Z35Y7Yqnfujxv8AYw+J7Wt5c/DHWHAS4JuLEn/noB+8T/gQG4fQ1+ivYg1+BGj6tfaPqUGo6XK0NzbyLJFIvVXU5BFfsx8GPirp3xT8JR6kCseo24CXkI6q/wDeA/ut1Hp07V5eQ5gpw+rzfvLb0/4H5HqZ9gHCf1iC0e/k/wDg/mewcY4FA5HFfG/jT9sHQfh78Y7v4Y+LNKmhsrYRD7ejbiTIobd5eBlBnGQxPHSvrLQdc0fxLpUWt+H7qO7tJ13RyxNuVh9f5g8jvXs0cXRqylCEruOjR49bCVqUYzqRspK6ZrfSlPXnvR3pW966DmKV/qFlpdnLqOozJBbwKXlkc7VRR1JJrwOL9qH4TXOofYbW4uJU3bTMsJ8v6jJDY/4DXmv7buv6lpfgDS9IsWZINRvD55HcRLuVT7EnP4V+fHhzUfKcYPJr844o4xxGAxv1TDRWiTbfW+tl8j7jh/hejjMI8VXk9W0kvLqz9ydM1jSda09dU0i5S4tnGRKhyvHXPpjvnpXkPiP9oP4b+HLw2D3MtyVOGe3Teg/4ESM/hmvhbRfHGs6V4fvNC024MdrfhfPUHrt9PTPQ+oryzXtTVoWjBwMV5+N8Q6zpQ+r00pW96+qv2XkdOE4Mh7WSrTbjfS2mnd/8A/Wzw1rnw/wAiXpP9r6KbfUYc7H3xgujejBhkH61Ff8Awu8IXoLQQG1Y94TgflyP0r83/BkDxRqVt8bE0e2Zvs1/bTrMn8JEa71Yj1BHX3r9ZMEL9K+x4ezGnm+CWIrUkpJtPtddV9585nWBnlmLdCnUbVk16PueDan8OdV0yMyaYwukHbGH49uh/Ok0fxJZywv4V8WRie0m/dlZRnZ7HPb9RXvR6VyPibwdpviSEmT91cAfJKBz9G9RXozy/2b58M7eT2fkckccqi5MRt3W68z4c+LXw3u/h7rCz2pMml3RJgc8lW6lGPqOx7j8a4Cz1URfKpr7uPhq78beCdQ8A+KE8ueD93HMeRnGYpFPfB4+lfm7Il1pF5Npt8uyaB2jdfRlOD+orwcywypONSCtGX4Pqj38txPtYunN3lH8V0Z9U/DL4kz+FbnyrpjJZSt+8j67T/eX3Hf1r7RtriC9t47q1cSRyqGV16EHoRX5S6dqGPvHH419vfADxYdV0ifw3O+XtMSRZ/55t1H4H+dd2S45uX1ee3T/I4M5wSUfbxWvX/M+hetSqcADtUZ9qlTAU19O1ofNseo3f0p3lt/n/8AXUY68nFO+T+9TRLP/9D+8FR6U0jBwKd0+ppD8vevnmejcSvKPjd4ak8XfCnXtDt13zPaPJEPV4sSKPxK4r1bqPrTTgnDDI7g9MVnOmpwcX1VjWlUcJKa3TufzwR3g83cOor2n4Z+PNa8D6/B4h0Oby5I+HQ/ckQ9UYdwf069a5n49+Abj4X/ABY1XQNhWzkk+02h7GCbJUD/AHTlfwri9Jv8kDOBX5lUVShVa2lF/kfpkOTEUVLeMkfevx28A6P+0/4PtviP8NEA8T6PHtmsWIEk0XXYfVgcmNuhyRwTx8tfB/4qeOPhxfsNNnks2Rts9rKDsLLwVeM4wR07EVseDvGur+Fb+PU9CuGt7mPpIh7eh7EeoPFe6avq/wALPjYou/iDA2ha+AFGq2abo5cdPOj6ke/JHYgcV2TqxxM1WjPkrfcped+j/A4IU5YaDoVIc9H73H5dV+J9IeAv2nvDPiGKO28UQNp9w3BdMyQk/wDoS/kfrX0jYappur24vNKnjuIm/iiYMP0r8oLrwLrXhK6UTSRXdkxxBe2z+ZDL+I5VvVWwfrXoXhfxHqWgSC40u5eCQfxIcZ+o6H8a9LC59Xpv2eKje3XZ/wCTPNxWR0Ki9phpW8t1/mj7P+OHwyi+KvgC58OBgl1ERcWrt0EyA4B9mBKk9s5r8aJrHVfDmqTaTrMD2t3buY5IpBhlYdj/AI96/XXwL8Zo9SdNP8VhInbgTrwh/wB4dvqOPpVT46/APRvi7p39r6WUtddgTENx/BKo6JJjqPRuq/TivN4oyGGcU1jcC71YqzXddvJrp32Orh/OJ5XN4TGL93J3v2ffzT69j8v7bWdtvszzXHazrBcEg9Kf4n0bxF4S1yfwlr1tJbX8D7HiI5yemMfeDdiOD2r7z/Zw/ZVe1e38efFeAG4XElppzjITuHmHdu4Tt354r80yvI8ZmGIeGpxtb4m9o+vn5bn3uY5thcDQ+sVJXv8AClvL08vPY3P2OPgnqXhq1l+KXiuEw3eoQ+VZQuMNHA2CzsOxfAwOy/Wvu3OBnpWZqmr6fodob3U5VijHdu/0HUn2FfN3jr46XsKNb+GFEI5/eyAM5+g6D8c1+44SlhMnwkMNF7fe2938z8ixM8VmmJliGtX9yXRfI+lb6/stNgN1qMyQRjq8jBR+ZryPWv2gvhB4fk8i81lJXzgiBHlx+Kgj9a/Pnxn4u1PWbg3Os3Ul1KOhkYtj6eleC63qJIJJ5/lXm1uJJt2owXzPUocOxterN/L/AIJ+4/hbxZ4d8baMniDwxdJd2rsVDpnhh1BBwQR6EV+bv7RNhDofxe1IAbUu1juQPeRRn9Qa+r/2TvBWpeDPhJby6wpjudUme+ZD1VJAAmfQlVDfjXyH+1vqSy/GiS3T/ljZ26n64LfyNdubTdTAwqVVaTa0+TOTKoKGPnTpu8Un+DR5pa6sucZ6d6+hv2d/EE0PxSs7RW+W7imiYe20sP1UV8di9RQAh5FfQ/7MAl1D4x6cq8rBHPK3sBGR/MivAy6T+s07d0e/mEF9XqN9n+R+q7DIwaRSKTkNg0/jPAr9DPz8cFJ6UbH9P1pU4OTzUm4f5/8A10yD/9H+8PIA5496j28+1OJ456Umfxr589ARuRkUnB5pXxn+lRY5yPyqU7FrY+RP2wfgxP8AEnwMPE/h+Hfq+hBpEVR801ueZEHqRjco9iO9fjxZ6gIyAh471/SLtPbtX5Hftifs3T+DdWl+K/gW23aPdOWvoIh/x6yseXAHSNz1/ut7EY+W4gy1zX1qktev+f8AmfVcP5ko/wCy1Ho/hf6f5Hy/p2qdGzxXo2k6puweor55s9QIICmu+0vVxGwUtXyCPrZI+k9N1mXymhR9qOMMueGx6joa3Ir2JR8vXvXh9jrSgjBrrrTV0IG41rzdDncF0PXbTVNhAzX1B8IPiZ5Dx+GdalzFIdtu7fwMein2Pb06V8O22pK5znFdZZarwpLdK6sJjJ4eoqkH/AEw48Zg4V6bhNH6Y6n4M8J6zr1n4n1fToLjUNPz9nuHTLx59D7ds9DyKp+NvG+k+CdL+235DTSZWGIHDOw/kB3NeYfCf4wWWvRReGvEEwjvkULHK5wsw7Ans/8AP6186/tFxfEOPxzdarc2E76bGFS1mjQvGIwBkZGcHdnOa+sxGPhHDPEYWN3J62XXu/NeZ8ph8DKWJWHxErJba7q/T1JvE/xJvtdumvdUm3NztUcKg9AP85rwjxJ4sSSQkN+tcBqGqa1dvshhldj2VGJ/ICuq8N/A/wCMXj2aNdL0aeCF/wDlvdjyIwPXL4J/AE18i41683ZOTfzPrl7DDx1kopHmmq69ks5bjnrX07+zx+z3J4onj+JfxIjFtolt++ginOwXBXnc+cYiHXn730rYtvhx8Ef2fVXW/i5qEfiLXI/ni0yABo0ftlT1x6yYH+ya+b/i78fviN8d9Uh8JWETQ2txOsVrplqTh3Y4XeeN5+vyjsBXXSoUsK+bE+9PpBd/73+Ry1cRVxUXDDe7DrN6f+A/5n7M+GvFvhXxdpb6z4X1C3vbGN3jeeBw0atH94ZHHA/SvxK+LPxAi8dfEbWPFVocw3Ny3k/9ck+VP/HQDX1J8VPEmn/sz/AW0+BWhTh/EOrRNLfyRH/VCb/Wtntv/BWnfaCfSvzbkvzGdwrszzHOcYUH8S1l5Pt8jlyLAqEp118L0jfqu/zO/j1NR84PPpX6HfsPeErm6l1f4h3q4jAFjbk9ycPIR9PlH51+b/gXw34j+IPiyx8H+F4vNvb5wijsg/idj2VRyT6V+/Pw98EaV8OfBun+DdI+aGxiCFz96Rzy7n3ZiT+lHD2Ec63tmvdj+f/AAC+IMWqdL2KfvS/I7RuacBjmmY4p4xjNfas+LJBz0p3HofypoUEZFG0/wCf/wBVMzZ//9L+788ZxQcjjNAA9aQ5HBr55npLYR6bxtzSE5OaVfpS12KFZiBxUU0FveQSWt1GssUilHRwGVlbggg8EEdQalK5HFNII5pXsB+S37R/7FmpeG7u48d/ByB7rTSTJPpiZaW37kwjq8f+z95e2R0+DrXUJYWORypwQeuR2r+lxWAFfLHxr/ZK+HHxdaXWbRf7F1t8k3dsvySt/BNY+A3+8MN7mvmMxyBTbqYbR9uny/yPqMt4hcEqWK1XR9fn39dz8eLLWH2gMcV1en62oYc10PxK/Zo+MHwpkkudU083+nITi9sgZY8erAfMn/AgB714hBf7GGTz04r5SrRqUpclWLT8z6qlVpVo89OSa8j3221gYGDXS2uuIQFY14FZ6w64Wt2HW27H8ahSBwPek13YmFOCe9eiaD+0N8RfCkCWOn3/n26DiK5USgD0BPzD8DXyl/wkLYC5z+NVLjXJM4zn3rSniKlN81OTT8jKphqdVctSKa8z7Xn/bL+IVuhEVnp6t03+W+f/Q68j8ZftOfFbxPDJFcaq1rEwIMdqBCMH3HzfrXzHc67z89c5caqzZYcjHStamZYqa5ZVHb1/wAjKnleFg+aNNXOrii8Q+LNYg0PQLabUNQvHxHFEC8jse/9STwO9fT2iX/gT9ki0m1bUJbfxB8RbmMokETCS10tXHIZhwZP72Dk9OBkn5Sj+L/i7R9KfQfCrpo1vMuydrMbJ5h6STEmQj/ZDBfavJZLie4lARWeRztVVBLMT6AckmlQrxo+9TV593svRdX5v7updXDTr+7Udodlu/V9F5L7zq/FnjHXfFuu3PiLX7lru8u3MksrdWJ/kAOABwBxVTwn4Z8U+PfEMHhXwlZyX1/dHEcUY/MsegUd2OAPWvpr4PfsUfFn4lNFqfieI+HNIf5jLdL/AKQ4/BiHgjPq+0fWv1z+EnwQ+HvwU0Y6T4LtNksgAnu5fnuJiP778ceijCj0r0cDktfES9pW92Pnu/T/M4MdnVDDR9nRtKXlsv67I89/Zp/Zu0f4FaAbu+ZL3xDeoBdXSjKovXyos8hQep6seemAPqADacUnPbimkHpX3FGlClTVOmrJHxFatOtN1Kju2OyRxUn0qPGRj9akHpVmI9eOKXj+9TARS5arRB//9P+7wMOoHFNbPrRH9w/SgdRXz56gbTThuHA7U49RS/xtQAgPGRQR3NCfdof7tQ9WA0oaYNwPtVp+tQN/F+FISFGOmMV4b49/Zu+C/xDd7rXtEhiunzm5tP9HlJPclMBv+BA17n/AB/hUT9PxqKlKFRcs4przNKdWdOXNCTT8j85vE//AT80+Rmk8EeIXhB6R3sQk/DehX/ANBrxTU/2JPjhphb+zxY3yDvFcbSfwkVa/YZOtRL0P1ryqmQ4Oo/ht6P/hz1KefYyC1lf1X/AAx+IF9+zF+0BpzkN4auJV9YnjkH6OaxZP2fvjy58tfCmoYPfyxj+dfvZD/qacPuGvNqZDh4yspS/D/I9GGf4hq7jH7n/mfglbfsoftFas21PDcsI7GaWKMfq+a9D0P9gn43amV/tifTtNQ9S8xlYD6RqR+tftDN90/hVUfdP1rqpcO4XeTb+f8AkjnrcRYraKivl/mz84fCn/BOfwnaus/jjxBc3/TdFaRrbof+BMXb8sV9jfDz4GfCX4XIp8FaJb2syDH2hl82c/8AbR8t+RAr1vstMT7n4f1r08PgMPRf7uCT77v72eXiMwxNfSrUbXbZfch3WkHXinL1FIn3q7TjFUnr2oGD0NLH/qjUadqAH8jjpinryPemy/e/CnQ/eH41SJe1yUKB7mn/AC+n6UxOtS1RJ//Z";
+
+    // Theme Configurations with Carefully Handcrafted Color Schemes
+    const THEMES = {
+      royal_twilight: {
+        id: 'royal_twilight',
+        name: 'Royal Twilight',
+        tag: 'Default • Calming',
+        bg: 'linear-gradient(180deg, #120826 0%, #29124D 55%, #421D77 100%)',
+        subBg: 'linear-gradient(180deg, #0D061C 0%, #1A0C35 60%, #0F0721 100%)',
+        cardSurface: 'rgba(255, 255, 255, 0.08)',
+        cardBorder: 'rgba(255, 255, 255, 0.12)',
+        primaryGradient: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)',
+        accentColor: '#C084FC',
+        textPrimary: '#FFFFFF',
+        textSecondary: 'rgba(255, 255, 255, 0.72)',
+        isLight: false
+      },
+      sahara_gold: {
+        id: 'sahara_gold',
+        name: 'Sahara Heritage Gold',
+        tag: 'Warm Amber',
+        bg: 'linear-gradient(180deg, #19140C 0%, #342817 55%, #523F23 100%)',
+        subBg: 'linear-gradient(180deg, #120E08 0%, #251C10 60%, #140F08 100%)',
+        cardSurface: 'rgba(245, 158, 11, 0.08)',
+        cardBorder: 'rgba(245, 158, 11, 0.22)',
+        primaryGradient: 'linear-gradient(135deg, #D97706 0%, #B45309 100%)',
+        accentColor: '#FBBF24',
+        textPrimary: '#FFFBEB',
+        textSecondary: 'rgba(254, 243, 199, 0.75)',
+        isLight: false
+      },
+      calm_daylight: {
+        id: 'calm_daylight',
+        name: 'Calm Daylight',
+        tag: 'Senior High Readability',
+        bg: 'linear-gradient(180deg, #FAF8F5 0%, #F3EFEA 55%, #EBE4DA 100%)',
+        subBg: 'linear-gradient(180deg, #FFFFFF 0%, #F8F6F2 60%, #F1EDE6 100%)',
+        cardSurface: '#FFFFFF',
+        cardBorder: 'rgba(0, 0, 0, 0.08)',
+        primaryGradient: 'linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)',
+        accentColor: '#4F46E5',
+        textPrimary: '#0F172A',
+        textSecondary: '#64748B',
+        isLight: true
+      },
+      midnight_contrast: {
+        id: 'midnight_contrast',
+        name: 'Midnight Contrast',
+        tag: 'OLED Sharp',
+        bg: 'linear-gradient(180deg, #030206 0%, #0F091D 60%, #1B0F33 100%)',
+        subBg: 'linear-gradient(180deg, #000000 0%, #080410 100%)',
+        cardSurface: '#130E22',
+        cardBorder: 'rgba(251, 191, 36, 0.35)',
+        primaryGradient: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)',
+        accentColor: '#FBBF24',
+        textPrimary: '#FFFFFF',
+        textSecondary: '#E2E8F0',
+        isLight: false
+      }
+    };
+
+    // 4 Curated Category Configurations (Neat, Calming, Harmonious)
+    const CATEGORIES = {
+      medical: {
+        id: 'medical',
+        name: 'Medical Care',
+        shortName: 'Medical',
+        subtitle: 'Medicines & Doctor Visits',
+        icon: '⚕️',
+        badgeColor: 'rgba(244, 63, 94, 0.18)',
+        badgeBorder: 'rgba(244, 63, 94, 0.35)',
+        badgeText: '#FDA4AF',
+        defaultMsg: 'Need urgent blood pressure tablet (Amlodipine 5mg) pickup from nearby Apollo pharmacy.',
+        attachmentHint: 'Attach Doctor Prescription / Medicine Photo',
+        prompts: [
+          'Need prescription pickup from pharmacy',
+          'Accompany me to doctor clinic appointment',
+          'Help taking blood pressure & sugar vitals'
+        ]
+      },
+      essential: {
+        id: 'essential',
+        name: 'Daily Essentials',
+        shortName: 'Essentials',
+        subtitle: 'Utility Bills & Pension Forms',
+        icon: '💡',
+        badgeColor: 'rgba(245, 158, 11, 0.18)',
+        badgeBorder: 'rgba(245, 158, 11, 0.35)',
+        badgeText: '#FCD34D',
+        defaultMsg: 'Need guidance filling out pension life certificate verification form before end of month.',
+        attachmentHint: 'Attach Utility Bill / Form Photo',
+        prompts: [
+          'Help with electricity/water bill payment',
+          'Pension life certificate submission',
+          'Minor light bulb or tap fix assistance'
+        ]
+      },
+      travel: {
+        id: 'travel',
+        name: 'Travel & Mobility',
+        shortName: 'Travel',
+        subtitle: 'Walks & Cab Companionship',
+        icon: '🚗',
+        badgeColor: 'rgba(56, 189, 248, 0.18)',
+        badgeBorder: 'rgba(56, 189, 248, 0.35)',
+        badgeText: '#7DD3FC',
+        defaultMsg: 'Need an accompaniment volunteer for an evening walk to the local community park at 5:00 PM.',
+        attachmentHint: 'Attach Ticket / Address Note',
+        prompts: [
+          'Companion for 30m evening walk in park',
+          'Cab escort to temple or community center',
+          'Station pickup and luggage assistance'
+        ]
+      },
+      grocery: {
+        id: 'grocery',
+        name: 'Groceries & Food',
+        shortName: 'Grocery',
+        subtitle: 'Fresh Produce & Rations',
+        icon: '🛒',
+        badgeColor: 'rgba(52, 211, 153, 0.18)',
+        badgeBorder: 'rgba(52, 211, 153, 0.35)',
+        badgeText: '#6EE7B7',
+        defaultMsg: 'Need 2 packets of toned cow milk, whole wheat bread, and 1 kg fresh papaya from market.',
+        attachmentHint: 'Attach Handwritten Grocery Note',
+        prompts: [
+          'Fresh cow milk, curd, and whole wheat bread',
+          'Fresh fruits (papaya, bananas, apples)',
+          'Monthly kitchen staples & oats delivery'
+        ]
+      },
+      other: {
+        id: 'other',
+        name: 'Other Assistance',
+        shortName: 'Other',
+        subtitle: 'Friendly Talk & Tech Support',
+        icon: '💬',
+        badgeColor: 'rgba(168, 85, 247, 0.18)',
+        badgeBorder: 'rgba(168, 85, 247, 0.35)',
+        badgeText: '#D8B4FE',
+        defaultMsg: 'Would love someone to help connect a WhatsApp video call with my grandson in Canada.',
+        attachmentHint: 'Attach Supporting Photo or Note',
+        prompts: [
+          'Help setting up WhatsApp video call',
+          'Friendly conversation over evening tea',
+          'Reading newspaper or letters together'
+        ]
+      }
+    };
+
+    // Avatar Presets
+    const AVATAR_PRESETS = [
+      { id: 'classic_elder', label: 'Senior Gentleman', bg: 'radial-gradient(circle, #E0C3FC, #6B21A8)', emoji: '👴🏽', sub: 'Glasses' },
+      { id: 'classic_lady', label: 'Senior Lady', bg: 'radial-gradient(circle, #FDE68A, #D97706)', emoji: '👵🏽', sub: 'Warm Smile' },
+      { id: 'caregiver_doctor', label: 'Care Companion', bg: 'radial-gradient(circle, #A7F3D0, #047857)', emoji: '👩🏽‍⚕️', sub: 'Verified' },
+      { id: 'young_volunteer', label: 'Youth Volunteer', bg: 'radial-gradient(circle, #BAE6FD, #0284C7)', emoji: '🧑🏽‍🦱', sub: 'Active' },
+      { id: 'heritage_headband', label: 'Classic Emblem', bg: 'radial-gradient(circle, #FBCFE8, #BE185D)', emoji: '🧔🏽‍♂️', sub: 'Heritage' }
+    ];
+
+    // Multi-Language Strings
+    const LANGUAGES = [
+      { code: 'en', native: 'English', english: 'English', greeting: 'Good Morning', welcome: 'Welcome back' },
+      { code: 'hi', native: 'हिन्दी', english: 'Hindi', greeting: 'नमस्ते', welcome: 'वापसी पर स्वागत है' },
+      { code: 'kn', native: 'ಕನ್ನಡ', english: 'Kannada', greeting: 'ನಮಸ್ಕಾರ', welcome: 'ಮತ್ತೆ ಸ್ವಾಗತ' },
+      { code: 'ta', native: 'தமிழ்', english: 'Tamil', greeting: 'வணக்கம்', welcome: 'மீண்டும் வருக' },
+      { code: 'te', native: 'తెలుగు', english: 'Telugu', greeting: 'నమస్కారం', welcome: 'తిరిగి స్వాగతం' }
+    ];
+
+    // Reactive State Store
+    const state = {
+      screen: 'home', // 'splash', 'login', 'auth_success', 'senior_setup', 'home', 'category', 'emergency', 'volunteer', 'volunteer_register', 'admin', 'profile', 'body_measurements', 'language'
+      role: 'SENIOR', // 'SENIOR', 'VOLUNTEER', 'ADMIN'
+      themeId: 'royal_twilight',
+      textScale: 1.0,
+      activeCategory: 'medical',
+      languageCode: 'en',
+      
+      // Form & Request State
+      categoryDraftMsg: '',
+      categoryUrgency: 'Urgent (30m)',
+      categoryAttachment: null,
+      isRecording: false,
+      recordSeconds: 0,
+      hasRecordedClip: false,
+      sentSuccessBanner: false,
+      
+      // Volunteer Filter Tab
+      volunteerTab: 0, // 0: Open, 1: My Tasks, 2: Completed
+      playingVoiceId: null,
+      activeCallBanner: null,
+
+      // SOS
+      sosCountdown: 5,
+      sosDispatched: false,
+
+      // Senior Profile Details
+      profile: {
+        fullName: 'John Sharma',
+        email: 'john.sharma@gmail.com',
+        phone: '+91 98765 43210',
+        age: '68',
+        gender: 'Male',
+        address: 'Flat 302, Palm Grove Residency, Indiranagar',
+        bloodGroup: 'O+ Positive',
+        heightCm: '172',
+        weightKg: '68.5',
+        bp: '124 / 80 mmHg',
+        sugar: '106 mg/dL',
+        allergies: 'Penicillin, Dust Pollen',
+        nextMedicine: 'Amlodipine 5mg (BP) & Metformin',
+        medicineTime: '08:00 PM',
+        medicineTaken: false,
+        emergencyName: 'Priya Sharma (Daughter)',
+        emergencyPhone: '+91 98765 00112',
+        doctorName: 'Dr. R. K. Mehta (Cardiology)',
+        doctorPhone: '+91 98765 00334',
+        avatarId: 'classic_elder',
+        customPhotoUrl: null
+      },
+
+      // Requests List
+      requests: [
+        {
+          id: 'req_101',
+          categoryId: 'medical',
+          seniorName: 'John Sharma',
+          seniorAge: '68 yrs',
+          phone: '+91 98765 43210',
+          address: 'Flat 302, Palm Grove Residency',
+          distance: '0.4 km away',
+          urgency: 'Urgent (30m)',
+          message: 'Need blood pressure tablets pickup from Apollo Pharmacy.',
+          voiceDuration: '0:14',
+          attachment: 'Medical_Prescription.jpg',
+          status: 'OPEN', // OPEN, ACCEPTED, COMPLETED
+          volunteerAssigned: null,
+          timeLabel: '8 mins ago'
+        },
+        {
+          id: 'req_102',
+          categoryId: 'grocery',
+          seniorName: 'Meera Nair',
+          seniorAge: '71 yrs',
+          phone: '+91 98111 22334',
+          address: '14 Lotus Enclave, 2nd Cross',
+          distance: '0.9 km away',
+          urgency: 'Today',
+          message: 'Fresh cow milk (2 packets) and wheat bread for evening tea.',
+          voiceDuration: '0:19',
+          attachment: null,
+          status: 'ACCEPTED',
+          volunteerAssigned: 'Aarav Verma',
+          timeLabel: '24 mins ago'
+        },
+        {
+          id: 'req_103',
+          categoryId: 'essential',
+          seniorName: 'Ramesh Iyer',
+          seniorAge: '74 yrs',
+          phone: '+91 98222 33445',
+          address: '88 Green Glen Layout',
+          distance: '1.2 km away',
+          urgency: 'Today',
+          message: 'Assistance with pension life certificate form upload.',
+          voiceDuration: '0:22',
+          attachment: 'Pension_Form.jpg',
+          status: 'OPEN',
+          volunteerAssigned: null,
+          timeLabel: '45 mins ago'
+        }
+      ],
+
+      // Admin Data
+      pendingVolunteers: [
+        {
+          id: 'vol_01',
+          name: 'Aarav Verma',
+          age: '24',
+          email: 'aarav.verma@gmail.com',
+          phone: '+91 98450 11223',
+          idDoc: 'Aadhaar Card (Verified)',
+          skills: 'First Aid, Mobility Escort, Fluent Kannada & Hindi',
+          status: 'APPROVED',
+          date: 'Yesterday'
+        },
+        {
+          id: 'vol_02',
+          name: 'Sneha Kulkarni',
+          age: '27',
+          email: 'sneha.k@gmail.com',
+          phone: '+91 98451 99887',
+          idDoc: 'Driver License • ID #DL-9921',
+          skills: 'Pharmacy Pickup, Evening Walks, Vehicle Available',
+          status: 'PENDING',
+          date: 'Today, 10:15 AM'
+        },
+        {
+          id: 'vol_03',
+          name: 'Vikram Joshi',
+          age: '22',
+          email: 'vikram.j@gmail.com',
+          phone: '+91 98452 44332',
+          idDoc: 'College Student ID + Voter Card',
+          skills: 'Tech & Video Call Setup, Grocery Delivery',
+          status: 'PENDING',
+          date: 'Today, 11:30 AM'
+        }
+      ]
+    };
+
+    let recordTimerInterval = null;
+    let sosTimerInterval = null;
+
+    // Helper functions
+    function getTheme() { return THEMES[state.themeId] || THEMES.royal_twilight; }
+    function getLang() { return LANGUAGES.find(l => l.code === state.languageCode) || LANGUAGES[0]; }
+
+    function navigate(screenName, categoryId = null) {
+      state.screen = screenName;
+      if (categoryId) state.activeCategory = categoryId;
+      if (screenName === 'emergency') startSosCountdown();
+      render();
+    }
+
+    function setPreviewRole(role) {
+      state.role = role;
+      if (role === 'SENIOR') navigate('home');
+      else if (role === 'VOLUNTEER') navigate('volunteer');
+      else if (role === 'ADMIN') navigate('admin');
+      render();
+    }
+
+    function setTheme(id) {
+      state.themeId = id;
+      render();
+    }
+
+    function setTextScale(scale) {
+      state.textScale = scale;
+      render();
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('studioSidebar');
+      sb.classList.toggle('hidden');
+      const icon = document.getElementById('sidebarToggleIcon');
+      icon.textContent = sb.classList.contains('hidden') ? '✕' : '☰';
+    }
+
+    function handleHomePillTap() {
+      if (state.role === 'SENIOR') navigate('home');
+      else if (state.role === 'VOLUNTEER') navigate('volunteer');
+      else navigate('admin');
+    }
+
+    // Avatar Renderer
+    function renderAvatar(size = 44, clickable = true) {
+      const preset = AVATAR_PRESETS.find(p => p.id === state.profile.avatarId) || AVATAR_PRESETS[0];
+      const customImg = state.profile.customPhotoUrl;
+      const clickAttr = clickable ? 'onclick="openPhotoPicker()"' : '';
+      return `
+        <div ${clickAttr} class="relative shrink-0 rounded-full cursor-pointer group" style="width:${size}px; height:${size}px;">
+          ${customImg
+            ? `<img src="${customImg}" class="w-full h-full object-cover rounded-full border-2 border-white/60 shadow-md" alt="Avatar" />`
+            : `<div class="w-full h-full rounded-full flex items-center justify-center text-xl shadow-md border-2 border-white/40" style="background:${preset.bg}">
+                 ${preset.emoji}
+               </div>`
+          }
+          ${clickable ? `
+            <div class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-purple-600 border border-white text-[10px] flex items-center justify-center text-white shadow">
+              📷
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // Clean App Bar Header for Sub-screens
+    function renderCleanHeader(title, subtitle, backScreen = 'home', actionHtml = '') {
+      return `
+        <div class="w-full px-5 pt-3 pb-2 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-3">
+            <button onclick="navigate('${backScreen}')"
+              class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 flex items-center justify-center text-white text-sm font-bold shadow-sm transition-all"
+              title="Go back">
+              ←
+            </button>
+            <div>
+              <h1 class="text-base font-extrabold text-white tracking-tight leading-tight">${title}</h1>
+              ${subtitle ? `<p class="text-[11px] text-white/70 font-medium">${subtitle}</p>` : ''}
+            </div>
+          </div>
+          ${actionHtml}
+        </div>
+      `;
+    }
+
+    // Audio Voice Note Controls
+    function toggleVoiceRecord() {
+      if (state.isRecording) {
+        clearInterval(recordTimerInterval);
+        recordTimerInterval = null;
+        state.isRecording = false;
+        state.hasRecordedClip = true;
+      } else {
+        state.isRecording = true;
+        state.recordSeconds = 0;
+        recordTimerInterval = setInterval(() => {
+          state.recordSeconds++;
+          render();
+        }, 1000);
+      }
+      render();
+    }
+
+    function submitRequest() {
+      const cat = CATEGORIES[state.activeCategory];
+      const msg = (state.categoryDraftMsg || cat.defaultMsg).trim();
+      const dur = '0:' + String(Math.max(11, state.recordSeconds)).padStart(2, '0');
+      
+      state.requests.unshift({
+        id: 'req_' + Date.now(),
+        categoryId: cat.id,
+        seniorName: state.profile.fullName,
+        seniorAge: state.profile.age + ' yrs',
+        phone: state.profile.phone,
+        address: state.profile.address.split(',')[0],
+        distance: '0.3 km away',
+        urgency: state.categoryUrgency,
+        message: msg,
+        voiceDuration: dur,
+        attachment: state.categoryAttachment,
+        status: 'OPEN',
+        volunteerAssigned: null,
+        timeLabel: 'Just now'
+      });
+
+      state.sentSuccessBanner = true;
+      state.isRecording = false;
+      if (recordTimerInterval) { clearInterval(recordTimerInterval); recordTimerInterval = null; }
+      render();
+    }
+
+    // SOS Flow
+    function startSosCountdown() {
+      state.sosCountdown = 5;
+      state.sosDispatched = false;
+      if (sosTimerInterval) clearInterval(sosTimerInterval);
+      sosTimerInterval = setInterval(() => {
+        if (state.sosCountdown > 1) {
+          state.sosCountdown--;
+          render();
+        } else {
+          state.sosCountdown = 0;
+          state.sosDispatched = true;
+          clearInterval(sosTimerInterval);
+          render();
+        }
+      }, 1000);
+    }
+
+    function cancelSos() {
+      if (sosTimerInterval) clearInterval(sosTimerInterval);
+      state.sosDispatched = false;
+      navigate('home');
+    }
+
+    // Modals
+    function openPhotoPicker() {
+      const modal = document.getElementById('photoPickerModal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl p-5 bg-[#1C1333] border border-purple-500/30 text-white flex flex-col items-center shadow-2xl">
+          <div class="w-full flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold">Choose Profile Avatar</h3>
+            <button onclick="closePhotoPicker()" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs">✕</button>
+          </div>
+          ${renderAvatar(72, false)}
+          <p class="text-xs text-purple-300 font-semibold mt-2">Personalize your Senior Identity</p>
+
+          <button onclick="document.getElementById('profileFileInput').click()"
+            class="w-full mt-4 py-2.5 px-4 rounded-xl font-bold text-xs bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center gap-2 shadow-md">
+            🖼️ Upload from Gallery
+          </button>
+
+          <div class="w-full mt-4">
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Preset 3D Avatars</p>
+            <div class="grid grid-cols-5 gap-2">
+              ${AVATAR_PRESETS.map(p => {
+                const sel = state.profile.avatarId === p.id && !state.profile.customPhotoUrl;
+                return `
+                  <button onclick="selectAvatarPreset('${p.id}')"
+                    class="flex flex-col items-center p-1.5 rounded-xl border ${sel ? 'border-amber-400 bg-white/10' : 'border-transparent hover:bg-white/5'}">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center text-xl shadow" style="background:${p.bg}">
+                      ${p.emoji}
+                    </div>
+                    <span class="text-[10px] mt-1 text-slate-300 truncate w-full text-center">${p.label.split(' ')[0]}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <button onclick="closePhotoPicker()" class="w-full mt-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/20 font-bold text-xs text-white">
+            Done
+          </button>
+        </div>
+      `;
+    }
+
+    function closePhotoPicker() {
+      document.getElementById('photoPickerModal').classList.add('hidden');
+      render();
+    }
+
+    function selectAvatarPreset(id) {
+      state.profile.avatarId = id;
+      state.profile.customPhotoUrl = null;
+      closePhotoPicker();
+    }
+
+    function handleProfileFilePicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        state.profile.customPhotoUrl = e.target.result;
+        closePhotoPicker();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAttachmentFilePicked(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      state.categoryAttachment = file.name;
+      render();
+    }
+
+    function openAlarmPicker() {
+      const modal = document.getElementById('alarmPickerModal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl p-5 bg-[#1C1333] border border-purple-500/30 text-white shadow-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-extrabold">Set Medicine Alarm Time</h3>
+            <button onclick="document.getElementById('alarmPickerModal').classList.add('hidden')" class="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-xs">✕</button>
+          </div>
+          <p class="text-xs text-slate-300 mb-4">Choose the time you need to take your daily medication.</p>
+          <div class="grid grid-cols-3 gap-2">
+            ${['08:00 AM', '01:00 PM', '08:00 PM', '09:30 PM'].map(tm => `
+              <button onclick="state.profile.medicineTime='${tm}'; document.getElementById('alarmPickerModal').classList.add('hidden'); render();"
+                class="py-2.5 rounded-xl border ${state.profile.medicineTime === tm ? 'border-amber-400 bg-amber-400/20 text-amber-300 font-bold' : 'border-white/10 bg-white/5 text-slate-200'} text-xs font-semibold">
+                ${tm}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openLogoutModal() {
+      const modal = document.getElementById('logoutModal');
+      modal.classList.remove('hidden');
+      modal.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl p-5 bg-[#1C1333] border border-purple-500/30 text-white shadow-2xl">
+          <h3 class="text-base font-extrabold">Switch Prototype Role</h3>
+          <p class="text-xs text-slate-300 mt-1 mb-4 leading-relaxed">
+            Select a role to preview the tailored experience:
+          </p>
+          <div class="space-y-2">
+            <button onclick="setPreviewRole('SENIOR'); document.getElementById('logoutModal').classList.add('hidden');"
+              class="w-full p-3 rounded-2xl border border-purple-500/40 bg-purple-600/20 text-left flex items-center gap-3">
+              <span class="text-2xl">🧓</span>
+              <div>
+                <p class="text-xs font-bold text-white">Senior Citizen Portal</p>
+                <p class="text-[11px] text-slate-300">Medication, Help Requests, 1-Tap SOS</p>
+              </div>
+            </button>
+            <button onclick="setPreviewRole('VOLUNTEER'); document.getElementById('logoutModal').classList.add('hidden');"
+              class="w-full p-3 rounded-2xl border border-white/10 bg-white/5 text-left flex items-center gap-3 hover:bg-white/10">
+              <span class="text-2xl">🤝</span>
+              <div>
+                <p class="text-xs font-bold text-white">Volunteer &amp; Caregiver Portal</p>
+                <p class="text-[11px] text-slate-300">View Open Requests, Audio Playback, Task Completion</p>
+              </div>
+            </button>
+            <button onclick="setPreviewRole('ADMIN'); document.getElementById('logoutModal').classList.add('hidden');"
+              class="w-full p-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-left flex items-center gap-3 hover:bg-white/10">
+              <span class="text-2xl">🛡️</span>
+              <div>
+                <p class="text-xs font-bold text-amber-200">Admin Governance Portal</p>
+                <p class="text-[11px] text-slate-300">KYC Verification, Activity Audit Logs, Safety Analytics</p>
+              </div>
+            </button>
+          </div>
+          <button onclick="document.getElementById('logoutModal').classList.add('hidden')" class="w-full mt-4 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">
+            Cancel
+          </button>
+        </div>
+      `;
+    }
+
+    function resetDemoData() {
+      state.requests[0].status = 'OPEN';
+      state.profile.medicineTaken = false;
+      state.sentSuccessBanner = false;
+      render();
+    }
+
+    // =========================================================================
+    // MAIN RENDER FUNCTION
+    // =========================================================================
+    function render() {
+      const theme = getTheme();
+      const lang = getLang();
+      const viewport = document.getElementById('phoneViewport');
+      const statusBar = document.getElementById('statusBar');
+      const container = document.getElementById('screenContainer');
+
+      // Update Viewport Background & Status Bar Color
+      const isSubpage = ['senior_setup', 'category', 'emergency', 'volunteer', 'volunteer_register', 'admin', 'profile', 'body_measurements', 'language'].includes(state.screen);
+      viewport.style.background = (isSubpage && !theme.isLight) ? theme.subBg : theme.bg;
+      statusBar.style.color = (theme.isLight && !isSubpage) ? '#0F172A' : '#FFFFFF';
+      container.style.zoom = state.textScale;
+
+      // Update Badges & Active Sidebar Buttons
+      document.getElementById('bottomCurrentBadge').textContent = state.screen.replace('_', ' ').toUpperCase();
+      document.querySelectorAll('#studioSidebar button[id^="nav_"]').forEach(btn => {
+        btn.classList.remove('bg-purple-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-300');
+      });
+      const activeNavBtn = document.getElementById('nav_' + (state.screen === 'category' ? 'cat_' + state.activeCategory : state.screen));
+      if (activeNavBtn) {
+        activeNavBtn.classList.add('bg-purple-600', 'text-white', 'shadow-sm');
+        activeNavBtn.classList.remove('text-slate-300');
+      }
+
+      // Update Studio Header Role & Theme State
+      document.getElementById('sessionRoleText').textContent = state.role === 'SENIOR' ? 'Senior Portal Active' : state.role === 'VOLUNTEER' ? 'Volunteer Portal Active' : 'Admin Portal Active';
+      document.getElementById('sessionSubText').textContent = state.role === 'SENIOR' ? 'John Sharma • Verified' : state.role === 'VOLUNTEER' ? 'Aarav Verma • Active' : 'Sahara Governance ID #001';
+
+      // -----------------------------------------------------------------------
+      // 1. SPLASH SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'splash') {
+        container.innerHTML = `
+          <div onclick="navigate('login')" class="flex-1 flex flex-col items-center justify-between px-6 py-8 cursor-pointer relative overflow-hidden">
+            <div class="px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-white/80">
+              ✨ Tap to Enter Sahara
+            </div>
+
+            <div class="flex flex-col items-center my-auto">
+              <div class="relative w-48 h-48 flex items-center justify-center anim-float">
+                <div class="absolute inset-0 rounded-full bg-purple-500/20 blur-2xl anim-pulse-ring"></div>
+                <div class="relative w-36 h-36 rounded-full bg-[#FCF8EE] p-1.5 shadow-2xl border-4 border-amber-300/80 flex items-center justify-center overflow-hidden">
+                  <img src="${SAHARA_EMBLEM_B64}" alt="Sahara Emblem" class="w-full h-full object-cover rounded-full" />
+                </div>
+              </div>
+
+              <h1 class="mt-4 text-3xl font-extrabold tracking-[0.2em] text-white drop-shadow-md">
+                SAH<span class="text-amber-400">A</span>RA
+              </h1>
+              <p class="text-xs font-bold text-amber-200 uppercase tracking-widest mt-1">Senior Care, Simplified</p>
+              <p class="text-xs text-white/70 font-medium mt-2">Your Trusted Neighborhood Companion</p>
+            </div>
+
+            <div class="w-full flex flex-col items-center gap-3">
+              <div class="w-32 h-1 rounded-full bg-white/15 overflow-hidden">
+                <div class="w-4/5 h-full bg-gradient-to-r from-amber-400 to-purple-500 rounded-full"></div>
+              </div>
+              <div class="px-4 py-1.5 rounded-full bg-black/30 border border-white/15 text-[11px] font-semibold text-white flex items-center gap-2">
+                <span>🛡️</span>
+                <span>Safe • Verified • Easy to Use</span>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. CLEAN LOGIN SCREEN (local demo sign-in)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'login') {
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col px-6 py-6 items-center justify-between">
+            <div class="w-full flex items-center justify-between">
+              <button onclick="navigate('splash')" class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-white text-xs font-bold">←</button>
+              <span class="text-xs text-slate-400">Step 1 of 2</span>
+            </div>
+
+            <div class="w-full flex flex-col items-center my-auto">
+              <div class="w-24 h-24 rounded-full bg-[#FCF8EE] p-1 shadow-xl border-2 border-amber-300/80 mb-4 overflow-hidden">
+                <img src="${SAHARA_EMBLEM_B64}" class="w-full h-full object-cover rounded-full" alt="Sahara" />
+              </div>
+              <h2 class="text-2xl font-extrabold text-white text-center">Welcome to SAHARA</h2>
+              <p class="text-xs text-slate-300 text-center mt-1 leading-relaxed max-w-xs">
+                Compassionate assistance, health tracking, and doorstep volunteer care for seniors.
+              </p>
+
+              <div class="w-full mt-6 space-y-3">
+                <!-- Phone Input -->
+                <div class="p-2.5 rounded-2xl glass-input flex items-center">
+                  <span class="px-2.5 text-xs font-bold text-amber-300 border-r border-white/15 mr-2">+91</span>
+                  <input type="tel" value="${state.profile.phone.replace('+91 ', '')}"
+                    placeholder="Enter 10-digit number"
+                    class="w-full bg-transparent text-xs font-bold text-white focus:outline-none placeholder-slate-500" />
+                  <button onclick="navigate('auth_success')" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-bold shrink-0">
+                    Continue
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center">
+              By proceeding, you agree to Sahara’s Senior Care Safety Terms &amp; Privacy Policy.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. NEAT ROLE SELECTION GATE SCREEN (Screenshot 1 Overhaul)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'auth_success') {
+        const isSenior = state.role === 'SENIOR';
+        const isVolunteer = state.role === 'VOLUNTEER';
+        const isAdmin = state.role === 'ADMIN';
+
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col px-5 py-5 justify-between">
+            
+            <!-- Top Verification Badge -->
+            <div class="flex flex-col items-center text-center mt-2">
+              <div class="w-14 h-14 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-2xl shadow-lg mb-2">
+                ✓
+              </div>
+              <h2 class="text-xl font-extrabold text-white tracking-tight">Identity Verified</h2>
+              <p class="text-xs text-slate-300 mt-0.5">Welcome, <strong class="text-white">${state.profile.fullName}</strong>. Select your portal:</p>
+            </div>
+
+            <!-- Role Cards (Clean, Beautiful, No Garish Yellow Outline) -->
+            <div class="space-y-3 my-auto">
+              
+              <!-- Role 1: Senior Citizen -->
+              <div onclick="state.role='SENIOR'; render()"
+                class="p-4 rounded-2xl cursor-pointer ${isSenior ? 'glass-card-selected' : 'glass-card hover:bg-white/10'}">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-2xl shrink-0">
+                    👴🏽
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-sm font-extrabold text-white">Senior Citizen</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isSenior ? 'bg-purple-500 text-white' : 'bg-white/10 text-slate-300'}">Primary Care</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                      Medicine delivery, groceries, rides to clinic, daily pill tracker, and 1-tap emergency support.
+                    </p>
+                  </div>
+                  <div class="w-5 h-5 rounded-full border-2 ${isSenior ? 'border-purple-400 bg-purple-500 flex items-center justify-center text-white text-[11px] font-bold' : 'border-white/30'} shrink-0 mt-1">
+                    ${isSenior ? '✓' : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Role 2: Volunteer / Caregiver -->
+              <div onclick="state.role='VOLUNTEER'; render()"
+                class="p-4 rounded-2xl cursor-pointer ${isVolunteer ? 'glass-card-selected' : 'glass-card hover:bg-white/10'}">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center text-2xl shrink-0">
+                    🤝
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-sm font-extrabold text-white">Volunteer &amp; Companion</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isVolunteer ? 'bg-purple-500 text-white' : 'bg-white/10 text-slate-300'}">Community Care</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                      Accept nearby senior tasks, listen to voice notes, provide doorstep delivery &amp; companionship.
+                    </p>
+                  </div>
+                  <div class="w-5 h-5 rounded-full border-2 ${isVolunteer ? 'border-purple-400 bg-purple-500 flex items-center justify-center text-white text-[11px] font-bold' : 'border-white/30'} shrink-0 mt-1">
+                    ${isVolunteer ? '✓' : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Role 3: Admin & Safety -->
+              <div onclick="state.role='ADMIN'; render()"
+                class="p-4 rounded-2xl cursor-pointer ${isAdmin ? 'glass-card-selected' : 'glass-card hover:bg-white/10'}">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-2xl shrink-0">
+                    🛡️
+                  </div>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <h3 class="text-sm font-extrabold text-white">Admin &amp; Governance</h3>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isAdmin ? 'bg-purple-500 text-white' : 'bg-white/10 text-slate-300'}">Staff Only</span>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                      Review volunteer KYC approvals, track task assignments, and monitor real-time audit logs.
+                    </p>
+                  </div>
+                  <div class="w-5 h-5 rounded-full border-2 ${isAdmin ? 'border-purple-400 bg-purple-500 flex items-center justify-center text-white text-[11px] font-bold' : 'border-white/30'} shrink-0 mt-1">
+                    ${isAdmin ? '✓' : ''}
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Bottom Confirmation CTA -->
+            <button onclick="${isSenior ? "navigate('senior_setup')" : isVolunteer ? "navigate('volunteer')" : "navigate('admin')"}"
+              class="w-full py-3.5 rounded-2xl font-extrabold text-xs text-white shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2"
+              style="background:${theme.primaryGradient}">
+              <span>Enter ${isSenior ? 'Senior Portal' : isVolunteer ? 'Volunteer Dashboard' : 'Admin Operations'}</span>
+              <span>→</span>
+            </button>
+
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. SENIOR SETUP WIZARD (Screenshot 2 Overhaul - Clean, Neat, Left Back)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'senior_setup') {
+        const hM = (parseFloat(state.profile.heightCm) || 172) / 100;
+        const wK = parseFloat(state.profile.weightKg) || 68.5;
+        const bmi = (wK / (hM * hM)).toFixed(1);
+
+        container.innerHTML = `
+          ${renderCleanHeader('Senior Care Setup', 'Profile, Health Vitals & Emergency Contacts', 'auth_success')}
+          
+          <div class="px-5 pb-6 space-y-4 text-white">
+
+            <!-- Step Progress Indicator -->
+            <div class="p-3 rounded-2xl glass-card flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-purple-600 text-white font-bold text-xs flex items-center justify-center">1</span>
+                <div>
+                  <p class="text-xs font-bold text-white">Personal Info &amp; Vitals</p>
+                  <p class="text-[10px] text-slate-400">Step 1 of 3 Completed</p>
+                </div>
+              </div>
+              <div class="w-20 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="w-1/3 h-full bg-purple-500 rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- Avatar Pick Card -->
+            <div onclick="openPhotoPicker()" class="p-3.5 rounded-2xl glass-card flex items-center gap-3.5 cursor-pointer hover:bg-white/10">
+              ${renderAvatar(52, true)}
+              <div class="flex-1">
+                <p class="text-xs font-bold text-white">Senior Profile Photo</p>
+                <p class="text-[11px] text-purple-300">Tap to upload photo or choose 3D avatar</p>
+              </div>
+              <span class="text-xs text-slate-400">›</span>
+            </div>
+
+            <!-- Form Fields Group -->
+            <div class="p-4 rounded-2xl glass-card space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Basic Information</h3>
+              
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300 block mb-1">Full Name</label>
+                <div class="p-2.5 rounded-xl glass-input">
+                  <input value="${state.profile.fullName}" oninput="state.profile.fullName=this.value" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-300 block mb-1">Age</label>
+                  <div class="p-2.5 rounded-xl glass-input">
+                    <input value="${state.profile.age}" oninput="state.profile.age=this.value" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-semibold text-slate-300 block mb-1">Blood Group</label>
+                  <div class="p-2.5 rounded-xl glass-input">
+                    <input value="${state.profile.bloodGroup}" oninput="state.profile.bloodGroup=this.value" class="w-full bg-transparent text-xs font-bold text-rose-300 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gender Segmented Control -->
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300 block mb-1">Gender</label>
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/30 border border-white/10">
+                  ${['Male', 'Female', 'Other'].map(g => `
+                    <button onclick="state.profile.gender='${g}'; render()"
+                      class="py-1.5 rounded-lg text-xs font-bold ${state.profile.gender === g ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                      ${g}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Address -->
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300 block mb-1">Residential Address (For Delivery)</label>
+                <div class="p-2.5 rounded-xl glass-input">
+                  <input value="${state.profile.address}" oninput="state.profile.address=this.value" class="w-full bg-transparent text-xs font-medium text-white focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Health & Medicine Group -->
+            <div class="p-4 rounded-2xl glass-card space-y-3">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Health Vitals &amp; Medication</h3>
+              
+              <div class="grid grid-cols-3 gap-2">
+                <div class="p-2.5 rounded-xl bg-black/25 border border-white/10 text-center">
+                  <span class="text-[10px] text-slate-400 block">Calculated BMI</span>
+                  <span class="text-sm font-black text-emerald-300">${bmi}</span>
+                  <span class="text-[9px] text-slate-400 block">Healthy</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-black/25 border border-white/10 text-center">
+                  <span class="text-[10px] text-slate-400 block">Blood Pressure</span>
+                  <span class="text-sm font-black text-white">${state.profile.bp.split(' ')[0]}</span>
+                  <span class="text-[9px] text-slate-400 block">Normal</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-black/25 border border-white/10 text-center">
+                  <span class="text-[10px] text-slate-400 block">Blood Sugar</span>
+                  <span class="text-sm font-black text-white">106</span>
+                  <span class="text-[9px] text-slate-400 block">Fasting</span>
+                </div>
+              </div>
+
+              <!-- Daily Medication Pill Reminder Card -->
+              <div onclick="openAlarmPicker()" class="p-3 rounded-xl bg-purple-900/30 border border-purple-400/40 flex items-center justify-between cursor-pointer hover:bg-purple-900/50">
+                <div>
+                  <span class="text-[10px] font-extrabold text-amber-300 uppercase">Daily Medicine Reminder</span>
+                  <p class="text-xs font-bold text-white mt-0.5">💊 ${state.profile.nextMedicine}</p>
+                  <p class="text-[11px] text-purple-200">Scheduled: <strong>${state.profile.medicineTime}</strong> daily</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold shrink-0">Set Time</span>
+              </div>
+            </div>
+
+            <!-- Emergency Contact Card -->
+            <div class="p-4 rounded-2xl glass-card space-y-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Emergency Family Contact</h3>
+              <div class="grid grid-cols-2 gap-2">
+                <div class="p-2.5 rounded-xl glass-input">
+                  <label class="text-[10px] text-slate-400 block">Contact Name</label>
+                  <input value="${state.profile.emergencyName}" oninput="state.profile.emergencyName=this.value" class="w-full bg-transparent text-xs font-bold text-white focus:outline-none" />
+                </div>
+                <div class="p-2.5 rounded-xl glass-input">
+                  <label class="text-[10px] text-slate-400 block">Phone Number</label>
+                  <input value="${state.profile.emergencyPhone}" oninput="state.profile.emergencyPhone=this.value" class="w-full bg-transparent text-xs font-bold text-emerald-300 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <button onclick="navigate('home')"
+              class="w-full py-3.5 rounded-2xl font-extrabold text-xs text-white shadow-xl active:scale-95 transition-all"
+              style="background:${theme.primaryGradient}">
+              Save Details &amp; Enter Senior Home →
+            </button>
+
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 5. SENIOR CITIZEN HOME SCREEN (Screenshot 3 Overhaul - Cohesive, Elegant!)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'home') {
+        const firstName = state.profile.fullName.split(' ')[0] || 'John';
+        const activeRequests = state.requests.filter(r => r.status !== 'COMPLETED');
+
+        container.innerHTML = `
+          <div class="flex-1 flex flex-col px-5 py-2 space-y-3.5">
+            
+            <!-- Top Welcoming Bar -->
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-medium text-slate-300">${lang.greeting},</p>
+                  <span class="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/30 text-[10px] font-bold text-purple-300">Senior Portal</span>
+                </div>
+                <h1 class="text-xl font-extrabold text-white tracking-tight">${firstName} Sharma</h1>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="navigate('language')" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm shadow-sm" title="Change Language">
+                  🌐
+                </button>
+                ${renderAvatar(42, true)}
+              </div>
+            </div>
+
+            <!-- Medication Tracker Card (Clean, Reassuring, Functional) -->
+            <div class="p-3.5 rounded-2xl glass-card flex items-center justify-between border-l-4 ${state.profile.medicineTaken ? 'border-l-emerald-400 bg-emerald-950/20' : 'border-l-purple-500 bg-purple-950/20'}">
+              <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl ${state.profile.medicineTaken ? 'bg-emerald-500/20 text-emerald-300' : 'bg-purple-500/20 text-purple-300'} border border-white/10 flex items-center justify-center text-xl shrink-0">
+                  ${state.profile.medicineTaken ? '✓' : '💊'}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <p class="text-xs font-bold text-white">${state.profile.medicineTaken ? 'Evening Medicine Taken' : 'Evening Medicine Due'}</p>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full ${state.profile.medicineTaken ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} font-bold">
+                      ${state.profile.medicineTime}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-300 mt-0.5">${state.profile.nextMedicine}</p>
+                </div>
+              </div>
+              <button onclick="state.profile.medicineTaken = !state.profile.medicineTaken; render();"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold text-white shrink-0 shadow-sm transition-all active:scale-95 ${state.profile.medicineTaken ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-purple-600 hover:bg-purple-500'}">
+                ${state.profile.medicineTaken ? 'Taken ✓' : 'Mark Taken'}
+              </button>
+            </div>
+
+            <!-- The 4 Quick Request Tiles (Fixed: Elegant, Unified, Cohesive Color Accents!) -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-300">Request Assistance</h2>
+                <span class="text-[11px] text-slate-400">Doorstep Volunteers</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                ${['medical', 'essential', 'travel', 'grocery'].map(cid => {
+                  const cat = CATEGORIES[cid];
+                  return `
+                    <div onclick="navigate('category', '${cid}')"
+                      class="interactive-card p-3.5 rounded-2xl glass-card hover:bg-white/10 flex flex-col justify-between cursor-pointer group"
+                      style="min-height: 110px;">
+                      <div class="flex items-center justify-between">
+                        <div class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-sm"
+                          style="background:${cat.badgeColor}; border:1px solid ${cat.badgeBorder}">
+                          ${cat.icon}
+                        </div>
+                        <span class="text-xs text-slate-400 group-hover:text-white transition-colors">›</span>
+                      </div>
+                      <div class="mt-2">
+                        <h3 class="text-sm font-extrabold text-white tracking-tight">${cat.name}</h3>
+                        <p class="text-[10px] text-slate-400 leading-tight mt-0.5">${cat.subtitle}</p>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Other Assistance Full-Width Card -->
+              <div onclick="navigate('category', 'other')"
+                class="interactive-card mt-2.5 p-3 rounded-2xl glass-card hover:bg-white/10 flex items-center justify-between cursor-pointer">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg"
+                    style="background:${CATEGORIES.other.badgeColor}; border:1px solid ${CATEGORIES.other.badgeBorder}">
+                    💬
+                  </div>
+                  <div>
+                    <h3 class="text-xs font-extrabold text-white">Other Help &amp; Companionship</h3>
+                    <p class="text-[10px] text-slate-400">Friendly talks, reading, tech assistance</p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400">›</span>
+              </div>
+            </div>
+
+            <!-- Emergency SOS Card (Clean, Reassuring, Not an Aggressive Red Brick) -->
+            <div onclick="navigate('emergency')"
+              class="interactive-card p-3.5 rounded-2xl bg-gradient-to-r from-rose-900/60 to-rose-700/60 border border-rose-500/40 shadow-lg flex items-center justify-between cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/30 border border-rose-400/50 flex items-center justify-center text-xl shrink-0 anim-beacon">
+                  🚨
+                </div>
+                <div>
+                  <h3 class="text-sm font-black text-white tracking-tight">Emergency SOS</h3>
+                  <p class="text-[11px] text-rose-200">1-Tap 24/7 Family &amp; Ambulance Alert</p>
+                </div>
+              </div>
+              <span class="px-3 py-1.5 rounded-xl bg-rose-600 text-white font-extrabold text-xs shadow">
+                SOS →
+              </span>
+            </div>
+
+            <!-- Live Sent Requests Status Card -->
+            <div class="p-3.5 rounded-2xl glass-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">My Active Requests (${activeRequests.length})</span>
+                <span class="text-[10px] text-slate-400">Live Volunteer Tracker</span>
+              </div>
+
+              ${activeRequests.length === 0 ? `
+                <p class="text-xs text-slate-400 py-1">No active requests right now. Tap a tile above to ask for help.</p>
+              ` : `
+                <div class="p-3 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between">
+                  <div class="pr-2 truncate">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold ${activeRequests[0].status === 'ACCEPTED' ? 'text-emerald-300' : 'text-amber-300'}">
+                        ● ${activeRequests[0].status === 'ACCEPTED' ? 'Volunteer Assigned' : 'Finding Volunteer...'}
+                      </span>
+                      <span class="text-[10px] text-slate-400">• ${activeRequests[0].timeLabel}</span>
+                    </div>
+                    <p class="text-xs text-white font-medium truncate mt-0.5">${activeRequests[0].message}</p>
+                    ${activeRequests[0].volunteerAssigned ? `
+                      <p class="text-[11px] text-purple-300 font-semibold mt-0.5">Assigned to: ${activeRequests[0].volunteerAssigned} (ETA 8 mins)</p>
+                    ` : ''}
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    ${activeRequests[0].status === 'ACCEPTED' ? `
+                      <button onclick="state.activeCallBanner='Calling Volunteer ${activeRequests[0].volunteerAssigned}...'; render();"
+                        class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shadow">
+                        📞 Call
+                      </button>
+                    ` : ''}
+                    <button onclick="state.requests[0].status='COMPLETED'; render();" class="text-slate-400 hover:text-white text-xs">
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              `}
+            </div>
+
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. CATEGORY REQUEST SCREEN (Screenshot 4 & 5 Overhaul - Clean, Neat)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'category') {
+        const cat = CATEGORIES[state.activeCategory];
+
+        container.innerHTML = `
+          ${renderCleanHeader(cat.name, '📍 Delivering to: ' + state.profile.address.split(',')[0], 'home', `
+            <div class="w-9 h-9 rounded-full flex items-center justify-center text-lg"
+                 style="background:${cat.badgeColor}; border:1px solid ${cat.badgeBorder}">
+              ${cat.icon}
+            </div>
+          `)}
+
+          <div class="flex-1 flex flex-col px-5 pb-5 justify-between">
+            <div class="space-y-3.5">
+              
+              <!-- Clean Urgency Segmented Control -->
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300 block mb-1.5">When do you need this?</label>
+                <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/30 border border-white/10">
+                  ${['Urgent (30m)', 'Today', 'Scheduled'].map(u => {
+                    const sel = state.categoryUrgency === u;
+                    return `
+                      <button onclick="state.categoryUrgency='${u}'; render()"
+                        class="py-2 rounded-xl text-xs font-bold transition-all ${sel ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                        ${u}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Quick Suggestion Chips (Horizontal Scroll) -->
+              <div>
+                <label class="text-[11px] font-semibold text-slate-300 block mb-1.5">Quick Suggestions</label>
+                <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5">
+                  ${cat.prompts.map(p => `
+                    <button onclick="state.categoryDraftMsg='${p}'; render()"
+                      class="px-3 py-1.5 rounded-full text-xs font-medium text-slate-200 bg-white/10 hover:bg-white/15 border border-white/15 whitespace-nowrap active:scale-95 transition-all">
+                      + ${p}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Request Message Input Card -->
+              <div class="p-4 rounded-3xl glass-card space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white">Your Request Message</span>
+                  <button onclick="state.categoryDraftMsg=''; render()" class="text-[11px] text-purple-300 hover:text-purple-200">
+                    Clear text
+                  </button>
+                </div>
+
+                <textarea oninput="state.categoryDraftMsg=this.value"
+                  placeholder="Describe what you need help with, or tap the microphone below to speak..."
+                  class="w-full h-24 bg-transparent text-xs text-white placeholder-slate-400 resize-none focus:outline-none leading-relaxed">${state.categoryDraftMsg || cat.defaultMsg}</textarea>
+
+                <!-- Clean Attachment Strip -->
+                <div class="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
+                  <span class="text-slate-300 truncate pr-2 text-[11px]">
+                    ${state.categoryAttachment ? `📎 ${state.categoryAttachment}` : `📎 ${cat.attachmentHint}`}
+                  </span>
+                  <button onclick="document.getElementById('attachmentFileInput').click()"
+                    class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-purple-300 font-bold text-[11px] shrink-0">
+                    ${state.categoryAttachment ? 'Change' : 'Attach Photo'}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Modern Audio Voice Recorder Section -->
+              <div class="p-3.5 rounded-2xl glass-card flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <button onclick="toggleVoiceRecord()"
+                    class="w-12 h-12 rounded-full flex items-center justify-center text-xl text-white shadow-lg transition-transform active:scale-95 ${state.isRecording ? 'bg-rose-600 anim-pulse-ring' : 'bg-purple-600'}"
+                    title="Tap to speak">
+                    ${state.isRecording ? '⏹' : '🎙️'}
+                  </button>
+                  <div>
+                    <p class="text-xs font-bold text-white">${state.isRecording ? 'Listening &amp; Transcribing...' : state.hasRecordedClip ? 'Voice Note Recorded ✓' : 'Voice Message'}</p>
+                    <p class="text-[11px] text-slate-400">${state.isRecording ? `0:${String(state.recordSeconds).padStart(2,'0')} • Tap stop when done` : 'Tap mic to record audio for volunteer'}</p>
+                  </div>
+                </div>
+
+                ${state.isRecording ? `
+                  <div class="flex items-center gap-1 text-purple-400 pr-2">
+                    <span class="w-1 bg-purple-400 rounded wave-bar-1"></span>
+                    <span class="w-1 bg-purple-400 rounded wave-bar-2"></span>
+                    <span class="w-1 bg-purple-400 rounded wave-bar-3"></span>
+                    <span class="w-1 bg-purple-400 rounded wave-bar-4"></span>
+                    <span class="w-1 bg-purple-400 rounded wave-bar-5"></span>
+                  </div>
+                ` : ''}
+              </div>
+
+            </div>
+
+            <!-- Submit CTA -->
+            <div class="pt-3">
+              <button onclick="submitRequest()"
+                class="w-full py-3.5 rounded-2xl font-extrabold text-xs text-white shadow-xl active:scale-95 transition-all flex items-center justify-center gap-2"
+                style="background:${theme.primaryGradient}">
+                <span>Send Request to Volunteers</span>
+                <span>→</span>
+              </button>
+
+              ${state.sentSuccessBanner ? `
+                <div onclick="navigate('home')"
+                  class="mt-2.5 p-2.5 rounded-xl bg-emerald-600/30 border border-emerald-400 text-emerald-200 text-xs font-bold text-center cursor-pointer">
+                  ✓ Request broadcasted! Tap to return Home
+                </div>
+              ` : ''}
+            </div>
+
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. 1-TAP EMERGENCY SOS SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'emergency') {
+        container.innerHTML = `
+          ${renderCleanHeader('Emergency SOS', 'Priority Response & Family Alert', 'home')}
+
+          <div class="flex-1 flex flex-col px-5 py-4 items-center justify-between text-white">
+            
+            <div class="flex flex-col items-center my-auto">
+              <!-- Big Pulsing SOS Beacon -->
+              <div onclick="cancelSos()"
+                class="w-36 h-36 rounded-full flex flex-col items-center justify-center text-white shadow-2xl border-4 border-white/60 cursor-pointer ${state.sosDispatched ? 'bg-emerald-600' : 'bg-rose-600 anim-beacon'}">
+                <span class="text-3xl">${state.sosDispatched ? '✓' : '🚨'}</span>
+                <span class="text-lg font-black mt-1">
+                  ${state.sosDispatched ? 'DISPATCHED' : `SOS (${state.sosCountdown})`}
+                </span>
+              </div>
+
+              <p class="text-xs font-bold text-center mt-3 ${state.sosDispatched ? 'text-emerald-300' : 'text-slate-200'}">
+                ${state.sosDispatched
+                  ? 'Live GPS location & Medical ID sent to your daughter & doctor!'
+                  : `Dispatching in ${state.sosCountdown}s. Tap circle to cancel.`}
+              </p>
+
+              <!-- Medical Passport Card -->
+              <div class="w-full mt-4 p-4 rounded-2xl glass-card space-y-1.5 text-left">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white">${state.profile.fullName} (68 Yrs)</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">${state.profile.bloodGroup}</span>
+                </div>
+                <p class="text-[11px] text-slate-300">📍 ${state.profile.address}</p>
+                <p class="text-[11px] text-rose-200 font-semibold">⚠️ Allergies: ${state.profile.allergies}</p>
+              </div>
+
+              <!-- Quick Helplines -->
+              <div class="w-full space-y-2 mt-3">
+                <div class="p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold text-white">Call Family: ${state.profile.emergencyName}</p>
+                    <p class="text-[11px] text-emerald-300">${state.profile.emergencyPhone}</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-lg bg-emerald-600 text-xs font-bold">Call 📞</span>
+                </div>
+
+                <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-bold text-white">Ambulance Emergency</p>
+                    <p class="text-[11px] text-rose-300">Toll-Free Helpline 108 / 112</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-lg bg-rose-600 text-xs font-bold">108 🚑</span>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="cancelSos()" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-slate-300">
+              Cancel &amp; Return to Home
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. VOLUNTEER DASHBOARD SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'volunteer') {
+        const openList = state.requests.filter(r => r.status === 'OPEN');
+        const myList = state.requests.filter(r => r.status === 'ACCEPTED');
+        const doneList = state.requests.filter(r => r.status === 'COMPLETED');
+        const activeList = state.volunteerTab === 0 ? openList : state.volunteerTab === 1 ? myList : doneList;
+
+        container.innerHTML = `
+          ${renderCleanHeader('Volunteer Portal', 'Doorstep Community Assistance', 'auth_success', renderAvatar(38, true))}
+
+          <div class="flex-1 flex flex-col px-5 pb-5 justify-between">
+            <div class="space-y-3">
+
+              <!-- Tabs -->
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/30 border border-white/10">
+                <button onclick="state.volunteerTab=0; render()"
+                  class="py-2 rounded-xl text-xs font-bold transition-all ${state.volunteerTab===0 ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  Open (${openList.length})
+                </button>
+                <button onclick="state.volunteerTab=1; render()"
+                  class="py-2 rounded-xl text-xs font-bold transition-all ${state.volunteerTab===1 ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  My Tasks (${myList.length})
+                </button>
+                <button onclick="state.volunteerTab=2; render()"
+                  class="py-2 rounded-xl text-xs font-bold transition-all ${state.volunteerTab===2 ? 'bg-purple-600 text-white shadow' : 'text-slate-400 hover:text-white'}">
+                  Done (${doneList.length})
+                </button>
+              </div>
+
+              <!-- List of Task Cards -->
+              <div class="space-y-2.5 overflow-y-auto max-h-[500px] no-scrollbar pr-0.5">
+                ${activeList.length === 0 ? `
+                  <div class="p-6 rounded-3xl glass-card text-center text-slate-400 space-y-2">
+                    <p class="text-sm font-semibold">No tasks in this category.</p>
+                    <p class="text-xs">Thank you for making a difference in senior lives!</p>
+                  </div>
+                ` : activeList.map(req => {
+                  const cat = CATEGORIES[req.categoryId] || CATEGORIES.other;
+                  const isPlaying = state.playingVoiceId === req.id;
+                  return `
+                    <div class="p-4 rounded-3xl glass-card space-y-2.5 text-white">
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                          <span class="text-base">${cat.icon}</span>
+                          <span class="text-xs font-extrabold text-white">${cat.name}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${req.urgency.includes('Urgent') ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'}">${req.urgency}</span>
+                        </div>
+                        <span class="text-[11px] text-slate-400">${req.timeLabel}</span>
+                      </div>
+
+                      <div>
+                        <p class="text-xs font-bold text-white">${req.seniorName} <span class="text-slate-400 font-normal">(${req.seniorAge})</span></p>
+                        <p class="text-xs text-slate-200 mt-0.5 leading-relaxed">${req.message}</p>
+                        <p class="text-[11px] text-amber-300 mt-1">📍 ${req.address} • <strong class="text-white">${req.distance}</strong></p>
+                        ${req.attachment ? `<p class="text-[11px] text-emerald-300 mt-0.5">📎 Attachment: ${req.attachment}</p>` : ''}
+                      </div>
+
+                      <!-- Voice Clip Audio Player Pill -->
+                      <div onclick="state.playingVoiceId = ('${req.id}' === state.playingVoiceId ? null : '${req.id}'); render();"
+                        class="p-2.5 rounded-xl bg-purple-900/30 border border-purple-400/30 flex items-center justify-between cursor-pointer hover:bg-purple-900/50">
+                        <div class="flex items-center gap-2.5">
+                          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">
+                            ${isPlaying ? '⏸' : '▶'}
+                          </span>
+                          <span class="text-xs font-bold text-purple-200">
+                            ${isPlaying ? 'Playing Audio Note...' : `Senior Voice Note (${req.voiceDuration})`}
+                          </span>
+                        </div>
+                        <span class="text-xs">🎙️</span>
+                      </div>
+
+                      <!-- Action Buttons -->
+                      <div class="pt-1 flex items-center justify-between gap-2">
+                        <button onclick="state.activeCallBanner='Calling ${req.seniorName} (${req.phone})...'; render();"
+                          class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold flex items-center gap-1.5">
+                          📞 Call
+                        </button>
+                        ${req.status === 'OPEN' ? `
+                          <button onclick="req.status='ACCEPTED'; req.volunteerAssigned='Aarav Verma'; state.volunteerTab=1; render();"
+                            class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-extrabold shadow-sm">
+                            Accept Task →
+                          </button>
+                        ` : req.status === 'ACCEPTED' ? `
+                          <button onclick="req.status='COMPLETED'; state.volunteerTab=2; render();"
+                            class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-sm">
+                            Mark Complete ✓
+                          </button>
+                        ` : `
+                          <span class="text-xs text-emerald-300 font-bold">Completed ✓</span>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 9. ADMIN DASHBOARD & GOVERNANCE SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'admin') {
+        const pendingCount = state.pendingVolunteers.filter(v => v.status === 'PENDING').length;
+        const totalReqs = state.requests.length;
+
+        container.innerHTML = `
+          ${renderCleanHeader('Admin & Safety Governance', 'KYC Approvals & Audit Intelligence', 'auth_success')}
+
+          <div class="flex-1 flex flex-col px-5 pb-5 space-y-3.5 text-white overflow-y-auto no-scrollbar">
+            
+            <!-- KPI Metrics Grid -->
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">Active Seniors</span>
+                <span class="text-base font-black text-purple-300">128</span>
+                <span class="text-[9px] text-emerald-400 block">+12 this wk</span>
+              </div>
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">Pending KYC</span>
+                <span class="text-base font-black text-amber-300">${pendingCount}</span>
+                <span class="text-[9px] text-amber-300 block">Needs review</span>
+              </div>
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">Response Time</span>
+                <span class="text-base font-black text-emerald-300">6.2m</span>
+                <span class="text-[9px] text-slate-400 block">99.4% SLA</span>
+              </div>
+            </div>
+
+            <!-- Volunteer Verification Queue -->
+            <div class="p-4 rounded-3xl glass-card space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-xs font-extrabold text-white">Volunteer Approvals (KYC)</h3>
+                  <p class="text-[10px] text-slate-400">Verify government ID and background check</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">${pendingCount} Pending</span>
+              </div>
+
+              <div class="space-y-2">
+                ${state.pendingVolunteers.map(vol => `
+                  <div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                      <p class="text-xs font-bold text-white">${vol.name} <span class="text-slate-400 font-normal">(${vol.age} yrs)</span></p>
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${vol.status === 'APPROVED' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${vol.status}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300">${vol.email} • ${vol.phone}</p>
+                    <p class="text-[10px] text-purple-300 font-semibold">📄 ${vol.idDoc} • ${vol.skills}</p>
+
+                    ${vol.status === 'PENDING' ? `
+                      <div class="pt-1 flex items-center justify-end gap-2">
+                        <button onclick="vol.status='REJECTED'; render();" class="px-3 py-1 rounded-lg bg-rose-600/30 hover:bg-rose-600/50 text-rose-200 text-[11px] font-bold">
+                          Reject
+                        </button>
+                        <button onclick="vol.status='APPROVED'; render();" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">
+                          Approve KYC ✓
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Activity Audit Intelligence Feed -->
+            <div class="p-4 rounded-3xl glass-card space-y-2.5">
+              <h3 class="text-xs font-extrabold text-white">Live Activity &amp; Audit Log</h3>
+              <div class="space-y-2 text-xs">
+                ${state.requests.map(r => `
+                  <div class="p-2.5 rounded-xl bg-black/20 border border-white/5 flex items-center justify-between">
+                    <div>
+                      <p class="font-bold text-white text-[11px]">${r.seniorName} → ${CATEGORIES[r.categoryId]?.name || 'Care'}</p>
+                      <p class="text-[10px] text-slate-400">${r.message.slice(0, 42)}...</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${r.status === 'ACCEPTED' ? 'bg-purple-500/20 text-purple-300' : 'bg-emerald-500/20 text-emerald-300'}">
+                      ${r.status}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. PROFILE & HEALTH SCREENS (Clean Settings)
+      // -----------------------------------------------------------------------
+      if (state.screen === 'profile') {
+        container.innerHTML = `
+          ${renderCleanHeader('Care Profile', 'Senior Identity & Settings', 'home')}
+          
+          <div class="px-5 pb-5 space-y-3.5 text-white">
+            <div class="p-4 rounded-3xl glass-card flex items-center gap-4">
+              ${renderAvatar(60, true)}
+              <div>
+                <h2 class="text-base font-extrabold text-white">${state.profile.fullName}</h2>
+                <p class="text-xs text-slate-300">${state.profile.age} Years • ${state.profile.gender}</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">
+                  ✓ Verified Senior ID
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <button onclick="navigate('body_measurements')" class="w-full p-3.5 rounded-2xl glass-card hover:bg-white/10 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">❤️</span>
+                  <div>
+                    <p class="text-xs font-bold text-white">Health Vitals &amp; BMI</p>
+                    <p class="text-[11px] text-slate-400">Blood group, pressure, allergies</p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400">›</span>
+              </button>
+
+              <button onclick="navigate('language')" class="w-full p-3.5 rounded-2xl glass-card hover:bg-white/10 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">🌐</span>
+                  <div>
+                    <p class="text-xs font-bold text-white">Preferred Language</p>
+                    <p class="text-[11px] text-slate-400">${lang.native} (${lang.english})</p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400">›</span>
+              </button>
+
+              <button onclick="openLogoutModal()" class="w-full p-3.5 rounded-2xl glass-card hover:bg-white/10 flex items-center justify-between text-left">
+                <div class="flex items-center gap-3">
+                  <span class="text-lg">🚪</span>
+                  <div>
+                    <p class="text-xs font-bold text-white">Switch Role / Log Out</p>
+                    <p class="text-[11px] text-slate-400">Currently: Senior Citizen Portal</p>
+                  </div>
+                </div>
+                <span class="text-xs text-slate-400">›</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. HEALTH VITALS SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'body_measurements') {
+        const hM = (parseFloat(state.profile.heightCm) || 172) / 100;
+        const wK = parseFloat(state.profile.weightKg) || 68.5;
+        const bmi = (wK / (hM * hM)).toFixed(1);
+
+        container.innerHTML = `
+          ${renderCleanHeader('Health Vitals & BMI', 'Live Medical ID Passport', 'profile')}
+          <div class="px-5 pb-5 space-y-3 text-white">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">BMI Index</span>
+                <span class="text-lg font-black text-emerald-300">${bmi}</span>
+                <span class="text-[10px] text-slate-300 block">Healthy Range</span>
+              </div>
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">Blood Group</span>
+                <span class="text-lg font-black text-rose-300">${state.profile.bloodGroup.split(' ')[0]}</span>
+                <span class="text-[10px] text-slate-300 block">Universal</span>
+              </div>
+              <div class="p-3 rounded-2xl glass-card text-center">
+                <span class="text-[10px] text-slate-400 block font-semibold">Blood Sugar</span>
+                <span class="text-lg font-black text-amber-300">106</span>
+                <span class="text-[10px] text-slate-300 block">mg/dL</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-3xl glass-card space-y-2">
+              <p class="text-xs font-bold text-white">Known Drug Allergies</p>
+              <p class="text-xs text-rose-300 font-semibold p-2.5 rounded-xl bg-black/30 border border-white/10">${state.profile.allergies}</p>
+            </div>
+
+            <div class="p-4 rounded-3xl glass-card space-y-2">
+              <p class="text-xs font-bold text-white">Family Doctor Contact</p>
+              <p class="text-xs text-slate-200">${state.profile.doctorName}</p>
+              <p class="text-xs text-purple-300 font-bold">${state.profile.doctorPhone}</p>
+            </div>
+
+            <button onclick="navigate('profile')" class="w-full py-3 rounded-2xl bg-purple-600 font-bold text-xs text-white">
+              Back to Profile
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // -----------------------------------------------------------------------
+      // 12. LANGUAGE SELECTION SCREEN
+      // -----------------------------------------------------------------------
+      if (state.screen === 'language') {
+        container.innerHTML = `
+          ${renderCleanHeader('Language Selection', 'Choose Preferred App Language', 'profile')}
+          <div class="px-5 pb-5 space-y-2 text-white">
+            ${LANGUAGES.map(l => {
+              const sel = state.languageCode === l.code;
+              return `
+                <div onclick="state.languageCode='${l.code}'; render();"
+                  class="p-4 rounded-2xl cursor-pointer flex items-center justify-between ${sel ? 'glass-card-selected' : 'glass-card hover:bg-white/10'}">
+                  <div>
+                    <p class="text-sm font-extrabold text-white">${l.native}</p>
+                    <p class="text-xs text-slate-300">${l.english} • "${l.greeting}, ${state.profile.fullName.split(' ')[0]}!"</p>
+                  </div>
+                  ${sel ? '<span class="text-xs font-black text-purple-300">✓ Active</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    // Initialize View
+    render();
+  </script>
+</body>
+</html>
